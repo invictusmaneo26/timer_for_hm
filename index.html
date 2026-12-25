@@ -329,7 +329,7 @@
 
     <label class="check-row">
       <input type="checkbox" id="countdown">
-      Countdown pips in last 5s of READY &amp; REST
+      Countdown pips in last 5s of READY, ROUND &amp; REST
     </label>
 
     <div class="btn-row">
@@ -348,7 +348,7 @@
 <script>
 (() => {
   const DEFAULTS = { prep: 5, round: 180, rest: 60, rounds: 3, countdown: true };
-  const KEY = 'boxing-timer-en-v4';
+  const KEY = 'boxing-timer-en-v5';
   const VOLUME = 0.8;
   const $ = id => document.getElementById(id);
   const fields = ['prep', 'round', 'rest', 'rounds'];
@@ -427,9 +427,9 @@
     try {
       const a = audio();
       const t0 = a.currentTime + when;
-      const vol = VOLUME * 0.35 * scale;
+      const vol = VOLUME * 0.42 * scale;
       const o = a.createOscillator(), g = a.createGain();
-      o.type = 'triangle';
+      o.type = 'sine';
       o.frequency.setValueAtTime(freq, t0);
       g.gain.setValueAtTime(0.0001, t0);
       g.gain.linearRampToValueAtTime(Math.max(vol, 0.0002), t0 + 0.005);
@@ -439,12 +439,12 @@
     } catch (e) {}
   }
 
-  const shortTone = () => softTone(1050, 0.14, 0, 0.8);
+  const shortTone = () => softTone(1050, 0.16, 0, 0.85);
   const longTone  = () => {
     bellStrike(988, 0, 1.0);
     bellStrike(988, 0.27, 0.95);
   };
-  const pip       = () => softTone(1350, 0.06, 0, 0.55);
+  const pip = (isLast = false) => softTone(isLast ? 1650 : 1200, isLast ? 0.15 : 0.10, 0, isLast ? 1.0 : 0.75);
   const finalTone = () => {
     bellStrike(988, 0, 1.0);
     bellStrike(988, 0.26, 0.95);
@@ -465,6 +465,7 @@
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && state === 'running') {
       keepAwake(true);
+      audio();
       tick();
     }
   });
@@ -529,11 +530,16 @@
     const seg = plan.segs[i];
     const remain = seg.end - t;
 
-    if (cfg.countdown && state === 'running' && (seg.type === 'prep' || seg.type === 'rest')) {
+    // 关键：READY、ROUND、REST 最后 5 秒都响滴答声
+    if (cfg.countdown && state === 'running') {
       const sec = Math.ceil(remain);
       if (sec <= 5 && sec >= 1 && sec !== lastPipSec) {
-        lastPipSec = sec;
-        pip();
+        // 准备时间刚好5秒时，开始瞬间不急着重复响，从4秒开始；
+        // 其他阶段在 5、4、3、2、1 时响
+        if (!(seg.type === 'prep' && sec === seg.dur && t < 0.25)) {
+          lastPipSec = sec;
+          pip(sec === 1);
+        }
       }
     }
     render(seg, remain, t, i);
