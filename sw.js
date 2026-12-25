@@ -1,5 +1,5 @@
 /* Offline support for the boxing timer: network first, cache as fallback. */
-const CACHE = 'boxing-timer-v3';
+const CACHE = 'boxing-timer-v4';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
