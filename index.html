@@ -1,154 +1,356 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>搏击训练计时器</title>
+<title>Boxing Timer</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="搏击计时">
+<meta name="apple-mobile-web-app-title" content="Boxing Timer">
 <style>
   :root {
-    --bg: #facc15;
-    --fg: #14532d;
-    --panel: #111827;
-    --panel-fg: #e5e7eb;
-    --line: #374151;
-    --accent: #facc15;
+    --prep-bg: #f7f000;
+    --prep-fg: #000000;
+    --work-bg: #76ff03;
+    --work-fg: #000000;
+    --rest-bg: #ff3d2e;
+    --rest-fg: #ffffff;
+    --done-bg: #111111;
+    --done-fg: #76ff03;
+    --bar-bg: #0a0a0a;
+    --bar-fg: #ffffff;
+    --blue: #1e90ff;
+    --orange: #ff9f0a;
+    --font-display: "Arial Black", "Impact", "DIN Condensed", system-ui, -apple-system, sans-serif;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
-    margin: 0; height: 100%;
-    font-family: system-ui, -apple-system, "PingFang SC", "Segoe UI", Roboto, sans-serif;
-    transition: background-color .25s ease, color .25s ease;
+    margin: 0; height: 100%; width: 100%;
+    background: #0a0a0a; color: #fff;
+    font-family: system-ui, -apple-system, sans-serif;
+    overflow: hidden; user-select: none;
   }
-  body {
-    display: flex; flex-direction: column; min-height: 100dvh;
-    background-color: var(--bg); color: var(--fg);
-  }
-  /* 三阶段配色 */
-  body.theme-prep { background-color: #facc15; color: #14532d; }
-  body.theme-work { background-color: #16a34a; color: #fde047; }
-  body.theme-rest { background-color: #0284c7; color: #ffffff; }
+  button { font: inherit; cursor: pointer; border: none; }
 
-  header {
+  /* 主布局：竖屏 */
+  .app {
+    display: flex; flex-direction: column;
+    height: 100dvh; width: 100vw;
+    background: #0a0a0a;
+  }
+
+  /* 顶部状态条 */
+  .top-bar {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 12px 16px; font-size: 1.05rem; font-weight: 600;
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) 16px 8px;
+    background: #0a0a0a; color: #ffffff;
+    font-family: var(--font-display); font-weight: 900;
+    letter-spacing: .04em; font-size: 1.15rem;
+  }
+  .top-bar .right { display: flex; align-items: center; gap: 12px; }
+  .icon-btn {
+    background: #1f1f1f; color: #fff;
+    border-radius: 8px; padding: 6px 10px;
+    font-weight: 800; font-size: .9rem;
+    border: 1px solid #333;
+  }
+
+  /* 中间主计时区 */
+  .stage {
+    flex: 1; min-height: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    position: relative; text-align: center;
+    padding: 8px 16px;
+    transition: background-color .12s linear, color .12s linear;
+  }
+  .stage.theme-prep { background: var(--prep-bg); color: var(--prep-fg); }
+  .stage.theme-work { background: var(--work-bg); color: var(--work-fg); }
+  .stage.theme-rest { background: var(--rest-bg); color: var(--rest-fg); }
+  .stage.theme-done { background: var(--done-bg); color: var(--done-fg); }
+
+  .phase-label {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(2rem, 9vh, 4rem);
+    letter-spacing: .06em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .clock {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(6.5rem, 28vh, 15rem);
+    line-height: .95;
+    letter-spacing: -.02em;
+    margin: .06em 0 .02em;
+    white-space: nowrap;
+  }
+  .round-sub {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(1rem, 3.2vh, 1.5rem);
+    letter-spacing: .05em;
     opacity: .9;
   }
-  main {
-    flex: 1; display: flex; flex-direction: column; align-items: center;
-    justify-content: center; text-align: center; padding: 0 16px;
+  .corner-arrow {
+    position: absolute; bottom: 16px;
+    font-family: var(--font-display); font-weight: 900;
+    font-size: 1.4rem; opacity: .75;
   }
-  #phase {
-    font-size: clamp(1.8rem, 8vw, 3.8rem); font-weight: 900; letter-spacing: .08em;
-    min-height: 1.2em;
+  .corner-arrow.left { left: 20px; }
+  .corner-arrow.right { right: 20px; }
+
+  /* UP NEXT 预告条 */
+  .up-next {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 8px 16px;
+    min-height: 72px;
+    border-top: 4px solid #0a0a0a;
+    border-bottom: 4px solid #0a0a0a;
+    text-align: center;
+    transition: background-color .12s linear, color .12s linear;
   }
-  #clock {
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-variant-numeric: tabular-nums; font-weight: 800;
-    font-size: clamp(6rem, 34vw, 26rem); line-height: 1; margin: .05em 0;
+  .up-next.theme-prep { background: var(--prep-bg); color: var(--prep-fg); }
+  .up-next.theme-work { background: var(--work-bg); color: var(--work-fg); }
+  .up-next.theme-rest { background: var(--rest-bg); color: var(--rest-fg); }
+  .up-next.theme-done { background: #1a1a1a; color: #aaa; }
+
+  .up-next-title {
+    font-size: .72rem; font-weight: 800; letter-spacing: .14em;
+    opacity: .8; text-transform: uppercase;
   }
-  body.theme-work #clock { text-shadow: 0 0 .15em rgba(253,224,71,.35); }
-  #sub {
-    font-size: clamp(1.2rem, 5vw, 2.2rem); font-weight: 700;
-    min-height: 1.3em; font-variant-numeric: tabular-nums;
-  }
-  #next {
-    font-size: clamp(1rem, 4vw, 1.6rem); opacity: .85; margin-top: .4em;
-    min-height: 1.3em; font-variant-numeric: tabular-nums;
+  .up-next-name {
+    font-family: var(--font-display); font-weight: 900;
+    font-size: clamp(1.4rem, 4.2vh, 2.1rem);
+    letter-spacing: .05em; line-height: 1.1;
+    text-transform: uppercase;
   }
 
-  .controls {
-    display: flex; gap: 12px; justify-content: center; padding: 16px; flex-wrap: wrap;
+  /* 底部控制栏 */
+  .bottom-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    background: var(--bar-bg); color: var(--bar-fg);
+    padding: 8px 16px calc(env(safe-area-inset-bottom, 0px) + 8px);
+    min-height: 92px;
+    gap: 8px;
   }
-  button {
-    font: inherit; font-size: 1.1rem; font-weight: 700;
-    border: 1px solid #111827; background: #111827; color: #facc15;
-    border-radius: 12px; padding: 14px 28px; cursor: pointer; min-width: 120px;
+  .stat-box {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
   }
-  button.primary { background: #111827; color: #facc15; }
-  button:active { transform: scale(.97); }
-  button[hidden] { display: none; }
+  .stat-label {
+    font-size: .65rem; font-weight: 800; letter-spacing: .1em;
+    color: #888; text-transform: uppercase; margin-bottom: 2px;
+  }
+  .stat-value {
+    font-family: var(--font-display); font-weight: 900;
+    font-size: clamp(2rem, 5.5vh, 2.8rem); line-height: 1;
+  }
+  .stat-value.blue { color: var(--blue); }
+  .stat-value.orange { color: var(--orange); }
 
-  details {
-    margin: 0 16px 16px; border: 1px solid var(--line);
-    border-radius: 12px; background: var(--panel); color: var(--panel-fg);
+  .main-btn {
+    width: 88px; height: 68px;
+    background: #1c1c1e; color: #76ff03;
+    border-radius: 10px;
+    font-family: var(--font-display); font-weight: 900;
+    font-size: 1.5rem; letter-spacing: .04em;
+    border: 2px solid #2c2c2e;
+    display: flex; align-items: center; justify-content: center;
   }
-  summary {
-    padding: 14px 16px; cursor: pointer; font-weight: 700; color: var(--accent);
+  .main-btn:active { transform: scale(.96); }
+  .main-btn.paused { color: #f7f000; }
+
+  /* 设置弹窗 */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,.75);
+    display: none; align-items: flex-end; justify-content: center;
+    z-index: 50; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .settings-panel {
+    width: 100%; max-width: 460px;
+    max-height: 86dvh; overflow-y: auto;
+    background: #141414; color: #fff;
+    border: 1px solid #333; border-radius: 16px;
+    padding: 18px; box-shadow: 0 10px 40px rgba(0,0,0,.6);
+  }
+  .settings-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px;
+    font-family: var(--font-display); font-size: 1.2rem;
+  }
+  .close-btn {
+    background: #2c2c2e; color: #fff;
+    border-radius: 8px; padding: 6px 12px; font-weight: 800;
   }
   .grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 12px; padding: 0 16px 16px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    margin-bottom: 14px;
   }
-  label {
+  .grid label {
     display: flex; flex-direction: column; gap: 6px;
-    font-size: .95rem; color: #cbd5e1;
+    font-size: .85rem; color: #bbb; font-weight: 700;
   }
-  input[type=number] {
-    font: inherit; font-size: 1.15rem; padding: 10px; border-radius: 8px;
-    border: 1px solid #4b5563; background: #000; color: #fff; width: 100%;
+  .grid input[type=number] {
+    font: inherit; font-size: 1.2rem; font-weight: 800;
+    padding: 10px; border-radius: 8px;
+    border: 1px solid #444; background: #000; color: #fff;
+    width: 100%;
   }
-  .row {
-    display: flex; gap: 12px; align-items: center; padding: 0 16px 16px; flex-wrap: wrap;
+  .check-row {
+    display: flex; align-items: center; gap: 8px;
+    margin: 10px 0 14px; color: #ddd; font-size: .92rem;
   }
-  .row label { flex-direction: row; align-items: center; gap: 8px; color: #e5e7eb; }
-  .summary { padding: 0 16px 16px; color: #9ca3af; font-size: .9rem; }
-  .row button {
-    min-width: 0; padding: 10px 16px; font-size: .95rem;
-    background: #374151; color: #fff; border-color: #6b7280;
+  .btn-row {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .btn-row button {
+    flex: 1; min-width: 110px;
+    background: #2c2c2e; color: #fff;
+    padding: 10px 12px; border-radius: 8px;
+    font-weight: 700; font-size: .9rem;
+  }
+  .btn-row button.primary {
+    background: #76ff03; color: #000;
+  }
+  .summary-text {
+    color: #888; font-size: .82rem; line-height: 1.4;
+  }
+
+  /* 横屏适配（类似截图2） */
+  @media (orientation: landscape) and (max-height: 540px) {
+    .app {
+      display: grid;
+      grid-template-columns: 1fr 150px;
+      grid-template-rows: 1fr auto;
+      height: 100dvh;
+    }
+    .top-bar {
+      grid-column: 1 / 3; grid-row: 1;
+      position: absolute; top: 0; left: 0; right: 0;
+      background: transparent; z-index: 5;
+      padding: 8px 16px;
+      color: inherit;
+      mix-blend-mode: difference;
+    }
+    .stage {
+      grid-column: 1; grid-row: 1 / 3;
+      padding: 16px;
+    }
+    .phase-label { font-size: clamp(1.5rem, 7vh, 2.5rem); }
+    .clock { font-size: clamp(5.5rem, 24vw, 13rem); }
+    .up-next {
+      grid-column: 2; grid-row: 1;
+      border: none; border-left: 4px solid #0a0a0a;
+      min-height: 0;
+    }
+    .bottom-bar {
+      grid-column: 2; grid-row: 2;
+      grid-template-columns: 1fr;
+      padding: 8px;
+      min-height: 96px;
+      gap: 4px;
+    }
+    .bottom-bar .stat-box.left-stat { display: none; }
+    .main-btn { width: 100%; height: 54px; }
   }
 </style>
 </head>
-<body class="theme-prep">
-<header>
-  <span id="roundLabel">准备</span>
-  <span id="totalLabel"></span>
-</header>
+<body>
+<div class="app">
+  <header class="top-bar">
+    <div id="topRound">READY</div>
+    <div class="right">
+      <span id="topTotal"></span>
+      <button class="icon-btn" id="openSettingsBtn">⚙ SET</button>
+    </div>
+  </header>
 
-<main>
-  <div id="phase">准备</div>
-  <div id="clock">0:10</div>
-  <div id="sub"></div>
-  <div id="next"></div>
-</main>
+  <main class="stage theme-prep" id="stage">
+    <div class="phase-label" id="phaseLabel">PREPARE</div>
+    <div class="clock" id="clock">00:10</div>
+    <div class="round-sub" id="roundSub">3 ROUNDS</div>
+    <div class="corner-arrow left">«</div>
+    <div class="corner-arrow right">»</div>
+  </main>
 
-<div class="controls">
-  <button class="primary" id="startBtn">开始</button>
-  <button id="resetBtn">重置</button>
-  <button id="installBtn" hidden>安装应用</button>
+  <section class="up-next theme-work" id="upNext">
+    <div class="up-next-title">UP NEXT</div>
+    <div class="up-next-name" id="upNextName">WORK</div>
+  </section>
+
+  <footer class="bottom-bar">
+    <div class="stat-box">
+      <div class="stat-label">ROUNDS LEFT</div>
+      <div class="stat-value blue" id="roundsLeft">3</div>
+    </div>
+
+    <button class="main-btn" id="startBtn">START</button>
+
+    <div class="stat-box">
+      <div class="stat-label">CURRENT ROUND</div>
+      <div class="stat-value orange" id="roundNow">1</div>
+    </div>
+  </footer>
 </div>
 
-<details id="settings">
-  <summary>设置</summary>
-  <div class="grid">
-    <label>准备时间（秒）<input type="number" id="prep" min="0" max="600"></label>
-    <label>回合时间（秒）<input type="number" id="round" min="1" max="3600"></label>
-    <label>组间休息（秒）<input type="number" id="rest" min="0" max="3600"></label>
-    <label>回合数<input type="number" id="rounds" min="1" max="50"></label>
+<!-- 设置弹窗 -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="settings-panel">
+    <div class="settings-head">
+      <span>SETTINGS</span>
+      <button class="close-btn" id="closeSettingsBtn">DONE</button>
+    </div>
+
+    <div class="grid">
+      <label>PREPARATION (S)
+        <input type="number" id="prep" min="0" max="600">
+      </label>
+      <label>ROUND TIME (S)
+        <input type="number" id="round" min="1" max="3600">
+      </label>
+      <label>BREAK (S)
+        <input type="number" id="rest" min="0" max="3600">
+      </label>
+      <label>ROUNDS
+        <input type="number" id="rounds" min="1" max="50">
+      </label>
+    </div>
+
+    <label class="check-row">
+      <input type="checkbox" id="countdown">
+      Countdown pips in last 3s of PREP & BREAK
+    </label>
+
+    <div class="btn-row">
+      <button id="testShort">TEST SHORT</button>
+      <button id="testLong">TEST BELL</button>
+      <button id="resetBtn">RESET</button>
+    </div>
+    <div class="btn-row">
+      <button id="defaultsBtn">RESTORE DEFAULTS</button>
+    </div>
+
+    <div class="summary-text" id="planSummary"></div>
   </div>
-  <div class="row">
-    <label><input type="checkbox" id="countdown"> 准备和休息最后 3 秒倒计时提示音</label>
-  </div>
-  <div class="row">
-    <button id="testShort">试听短音</button>
-    <button id="testLong">试听长音</button>
-    <button id="defaults">恢复默认</button>
-  </div>
-  <div class="summary" id="planSummary"></div>
-</details>
+</div>
 
 <script>
 (() => {
   const DEFAULTS = { prep: 10, round: 180, rest: 60, rounds: 3, countdown: true };
-  const KEY = 'boxing-timer-cn-v1';
-  const FIXED_VOLUME = 0.8; // 音量固定 80%
+  const KEY = 'boxing-timer-en-v2';
+  const VOLUME = 0.8;
   const $ = id => document.getElementById(id);
   const fields = ['prep', 'round', 'rest', 'rounds'];
 
@@ -171,7 +373,7 @@
     try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
   }
 
-  // 生成训练计划：准备 -> (回合 -> 休息) -> 回合...
+  // 生成阶段：PREP -> (WORK -> REST) -> WORK...
   function buildPlan(c) {
     const segs = [];
     if (c.prep > 0) segs.push({ type: 'prep', dur: c.prep, round: 0 });
@@ -186,9 +388,9 @@
     return { segs, total: t };
   }
 
-  const NAMES = { prep: '准备', work: '训练', rest: '休息', done: '完成' };
+  const NAMES = { prep: 'PREPARE', work: 'WORK', rest: 'REST', done: 'DONE' };
 
-  // ---------- 声音 ----------
+  // ---------- 音频合成 ----------
   let ac = null;
   function audio() {
     if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -199,22 +401,22 @@
     try {
       const a = audio();
       const t0 = a.currentTime + when;
-      const vol = FIXED_VOLUME * 0.6;
+      const vol = VOLUME * 0.6;
       const o = a.createOscillator(), g = a.createGain();
       o.type = 'square';
       o.frequency.value = freq;
       g.gain.setValueAtTime(0.0001, t0);
       g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t0 + 0.01);
-      g.gain.setValueAtTime(Math.max(vol, 0.0002), t0 + dur - 0.05);
+      g.gain.setValueAtTime(Math.max(vol, 0.0002), t0 + dur - 0.04);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       o.connect(g).connect(a.destination);
       o.start(t0); o.stop(t0 + dur + 0.02);
     } catch (e) {}
   }
-  const shortTone = () => tone(1000, 0.18);
-  const longTone  = () => tone(660, 1.4);
+  const shortTone = () => tone(1000, 0.16);
+  const longTone  = () => { tone(660, 0.35, 0); tone(880, 0.9, 0.28); };
   const pip       = () => tone(1400, 0.07);
-  const finalTone = () => { tone(660, 0.6); tone(660, 0.6, 0.8); tone(880, 1.4, 1.6); };
+  const finalTone = () => { tone(660, 0.3, 0); tone(880, 0.3, 0.35); tone(1100, 1.1, 0.7); };
 
   // ---------- 屏幕常亮 ----------
   let wakeLock = null;
@@ -231,23 +433,26 @@
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && state === 'running') {
       keepAwake(true);
-      tick(); // 回到前台立刻对齐
+      tick();
     }
   });
 
-  // ---------- 计时引擎（Date.now 绝对时间，不漂移）----------
+  // ---------- 绝对时间计时引擎 ----------
   let plan = buildPlan(cfg);
   let state = 'idle'; // idle | running | paused | done
-  let startedAtMs = 0; // Date.now() - pausedMs
+  let startedAtMs = 0;
   let pausedMs = 0;
   let segIndex = -1;
   let lastPipSec = null;
   let timer = null;
 
-  const fmt = s => {
-    s = Math.max(0, Math.ceil(s - 1e-4));
-    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  const fmt = sec => {
+    const s = Math.max(0, Math.ceil(sec - 1e-4));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
   };
+
   const elapsedSec = () => {
     const ms = state === 'running' ? (Date.now() - startedAtMs) : pausedMs;
     return Math.max(0, ms / 1000);
@@ -261,18 +466,18 @@
     return s.length;
   }
 
-  function setTheme(type) {
-    document.body.classList.remove('theme-prep', 'theme-work', 'theme-rest');
-    if (type === 'work') document.body.classList.add('theme-work');
-    else if (type === 'rest') document.body.classList.add('theme-rest');
-    else document.body.classList.add('theme-prep');
+  function setTheme(el, type) {
+    el.classList.remove('theme-prep', 'theme-work', 'theme-rest', 'theme-done');
+    if (type === 'work') el.classList.add('theme-work');
+    else if (type === 'rest') el.classList.add('theme-rest');
+    else if (type === 'done') el.classList.add('theme-done');
+    else el.classList.add('theme-prep');
   }
 
   function onEnterSegment(i, prev) {
     const seg = plan.segs[i];
     if (!seg) { finalTone(); return; }
     const prevSeg = prev >= 0 ? plan.segs[prev] : null;
-    // 进入休息、离开休息进入训练、或直接开始第一回合：长音；其他切换：短音
     if (seg.type === 'rest') longTone();
     else if (seg.type === 'work' && (!prevSeg || prevSeg.type === 'rest' || prevSeg.type === 'prep')) longTone();
     else if (prevSeg) shortTone();
@@ -300,43 +505,64 @@
         pip();
       }
     }
-
-    render(seg, remain, t);
+    render(seg, remain, t, i);
   }
 
-  function render(seg, remain, t) {
-    setTheme(seg.type);
-    $('phase').textContent = NAMES[seg.type];
+  function render(seg, remain, t, idx) {
+    setTheme($('stage'), seg.type);
+    $('phaseLabel').textContent = NAMES[seg.type];
     $('clock').textContent = fmt(remain);
 
     if (seg.type === 'work') {
-      $('roundLabel').textContent = `第 ${seg.round} / ${cfg.rounds} 回合`;
-      $('sub').textContent = `本回合剩余 ${fmt(remain)}`;
+      $('topRound').textContent = `ROUND ${seg.round} / ${cfg.rounds}`;
+      $('roundSub').textContent = `ROUND ${seg.round} OF ${cfg.rounds}`;
     } else if (seg.type === 'rest') {
-      $('roundLabel').textContent = `第 ${seg.round} 回合后休息`;
-      $('sub').textContent = `下一回合：第 ${seg.round + 1} 回合`;
+      $('topRound').textContent = `BREAK AFTER R${seg.round}`;
+      $('roundSub').textContent = `NEXT: ROUND ${seg.round + 1}`;
     } else {
-      $('roundLabel').textContent = '准备阶段';
-      $('sub').textContent = `共 ${cfg.rounds} 回合`;
+      $('topRound').textContent = `PREPARE`;
+      $('roundSub').textContent = `${cfg.rounds} ROUNDS × ${fmt(cfg.round)}`;
     }
 
-    const nxt = plan.segs[segIndex + 1];
-    $('next').textContent = nxt ? `下一阶段：${NAMES[nxt.type]} ${fmt(nxt.dur)}` : '最后一个阶段';
-    $('totalLabel').textContent = `总剩余 ${fmt(plan.total - t)}`;
+    $('topTotal').textContent = `TOTAL ${fmt(plan.total - t)}`;
+
+    // UP NEXT 条
+    const nxt = plan.segs[idx + 1];
+    if (nxt) {
+      setTheme($('upNext'), nxt.type);
+      $('upNextName').textContent = NAMES[nxt.type];
+    } else {
+      setTheme($('upNext'), 'done');
+      $('upNextName').textContent = 'FINISH';
+    }
+
+    // 底部统计
+    let roundsDoneBefore = seg.type === 'rest' ? seg.round : (seg.type === 'work' ? seg.round - 1 : 0);
+    $('roundsLeft').textContent = Math.max(0, cfg.rounds - roundsDoneBefore);
+    $('roundNow').textContent = seg.type === 'work' ? seg.round : (seg.type === 'rest' ? seg.round + 1 : 1);
   }
 
   function renderIdle() {
     plan = buildPlan(cfg);
     const first = plan.segs[0];
-    setTheme(first ? first.type : 'prep');
-    $('phase').textContent = first ? NAMES[first.type] : NAMES.prep;
+    const firstType = first ? first.type : 'prep';
+
+    setTheme($('stage'), firstType);
+    $('phaseLabel').textContent = first ? NAMES[first.type] : 'READY';
     $('clock').textContent = fmt(first ? first.dur : 0);
-    $('roundLabel').textContent = '准备就绪';
-    $('sub').textContent = `共 ${cfg.rounds} 回合，每回合 ${fmt(cfg.round)}，休息 ${fmt(cfg.rest)}`;
-    $('next').textContent = '';
-    $('totalLabel').textContent = `总时长 ${fmt(plan.total)}`;
+    $('roundSub').textContent = `${cfg.rounds} ROUNDS × ${fmt(cfg.round)}`;
+    $('topRound').textContent = 'READY';
+    $('topTotal').textContent = `TOTAL ${fmt(plan.total)}`;
+
+    const nxt = plan.segs[1] || first;
+    setTheme($('upNext'), nxt ? nxt.type : 'done');
+    $('upNextName').textContent = nxt ? NAMES[nxt.type] : 'READY';
+
+    $('roundsLeft').textContent = cfg.rounds;
+    $('roundNow').textContent = 1;
+
     $('planSummary').textContent =
-      `训练计划：准备 ${cfg.prep} 秒 → ${cfg.rounds} 回合 × ${cfg.round} 秒，回合间休息 ${cfg.rest} 秒。总时长 ${fmt(plan.total)}。`;
+      `${cfg.prep}s prepare → ${cfg.rounds} × ${fmt(cfg.round)} rounds with ${fmt(cfg.rest)} breaks. Total ${fmt(plan.total)}.`;
   }
 
   function start() {
@@ -350,11 +576,11 @@
     }
     startedAtMs = Date.now() - pausedMs;
     state = 'running';
-    $('startBtn').textContent = '暂停';
-    $('settings').open = false;
+    $('startBtn').textContent = 'PAUSE';
+    $('startBtn').classList.remove('paused');
     keepAwake(true);
     clearInterval(timer);
-    timer = setInterval(tick, 100);
+    timer = setInterval(tick, 50);
     tick();
   }
 
@@ -362,7 +588,8 @@
     pausedMs = Date.now() - startedAtMs;
     state = 'paused';
     clearInterval(timer);
-    $('startBtn').textContent = '继续';
+    $('startBtn').textContent = 'RESUME';
+    $('startBtn').classList.add('paused');
     keepAwake(false);
   }
 
@@ -370,14 +597,17 @@
     clearInterval(timer);
     state = 'done';
     keepAwake(false);
-    setTheme('work');
-    $('phase').textContent = '完成';
-    $('clock').textContent = '0:00';
-    $('roundLabel').textContent = `${cfg.rounds} 回合已完成`;
-    $('sub').textContent = '训练结束，辛苦了！';
-    $('next').textContent = '';
-    $('totalLabel').textContent = '';
-    $('startBtn').textContent = '再来一次';
+    setTheme($('stage'), 'done');
+    $('phaseLabel').textContent = 'DONE';
+    $('clock').textContent = '00:00';
+    $('roundSub').textContent = 'GREAT WORK!';
+    $('topRound').textContent = 'COMPLETE';
+    $('topTotal').textContent = '';
+    setTheme($('upNext'), 'done');
+    $('upNextName').textContent = 'FINISHED';
+    $('roundsLeft').textContent = 0;
+    $('startBtn').textContent = 'AGAIN';
+    $('startBtn').classList.remove('paused');
   }
 
   function reset() {
@@ -386,45 +616,56 @@
     pausedMs = 0;
     segIndex = -1;
     keepAwake(false);
-    $('startBtn').textContent = '开始';
+    $('startBtn').textContent = 'START';
+    $('startBtn').classList.remove('paused');
     renderIdle();
   }
 
+  // 事件绑定
   $('startBtn').addEventListener('click', () => state === 'running' ? pause() : start());
-  $('resetBtn').addEventListener('click', reset);
+  $('resetBtn').addEventListener('click', () => { reset(); closeModal(); });
   $('testShort').addEventListener('click', () => { audio(); shortTone(); });
   $('testLong').addEventListener('click', () => { audio(); longTone(); });
-  $('defaults').addEventListener('click', () => {
+  $('defaultsBtn').addEventListener('click', () => {
     cfg = { ...DEFAULTS };
     writeInputs();
     readInputs();
-    if (state === 'idle' || state === 'done') reset();
+    if (state === 'idle' || state === 'done') reset(); else renderIdle();
   });
-  document.querySelectorAll('#settings input').forEach(el => el.addEventListener('change', () => {
+
+  $('openSettingsBtn').addEventListener('click', () => {
+    readInputs();
+    $('settingsModal').classList.add('open');
+  });
+  $('closeSettingsBtn').addEventListener('click', () => {
     readInputs();
     if (state === 'idle' || state === 'done') reset();
-    else $('planSummary').textContent = '修改将在点击“重置”后生效。';
-  }));
+    closeModal();
+  });
+  $('settingsModal').addEventListener('click', e => {
+    if (e.target === $('settingsModal')) {
+      readInputs();
+      if (state === 'idle' || state === 'done') reset();
+      closeModal();
+    }
+  });
+  function closeModal() { $('settingsModal').classList.remove('open'); }
+
+  document.querySelectorAll('#settingsModal input').forEach(el => {
+    el.addEventListener('change', () => {
+      readInputs();
+      if (state === 'idle' || state === 'done') renderIdle();
+    });
+  });
+
   document.addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT') return;
     if (e.code === 'Space') { e.preventDefault(); $('startBtn').click(); }
-    if (e.key === 'r' || e.key === 'R') reset();
   });
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
-  let installEvt = null;
-  window.addEventListener('beforeinstallprompt', e => {
-    e.preventDefault(); installEvt = e; $('installBtn').hidden = false;
-  });
-  $('installBtn').addEventListener('click', async () => {
-    if (!installEvt) return;
-    installEvt.prompt();
-    try { await installEvt.userChoice; } catch (e) {}
-    installEvt = null; $('installBtn').hidden = true;
-  });
-  window.addEventListener('appinstalled', () => { $('installBtn').hidden = true; });
 
   writeInputs();
   renderIdle();
