@@ -1,126 +1,157 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>Boxing Interval Timer</title>
+<title>搏击训练计时器</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Boxing Timer">
+<meta name="apple-mobile-web-app-title" content="搏击计时">
 <style>
   :root {
-    --bg: #000;
-    --fg: #e8e8e8;
-    --muted: #8a8a8a;
-    --green: #22ff55;
-    --green-soft: #4fe0b0;
-    --sprint: #ff4d3d;
-    --rest: #4da3ff;
-    --panel: #141414;
-    --line: #2a2a2a;
+    --bg: #facc15;
+    --fg: #14532d;
+    --panel: #111827;
+    --panel-fg: #e5e7eb;
+    --line: #374151;
+    --accent: #facc15;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  body { display: flex; flex-direction: column; min-height: 100dvh; }
+  html, body {
+    margin: 0; height: 100%;
+    font-family: system-ui, -apple-system, "PingFang SC", "Segoe UI", Roboto, sans-serif;
+    transition: background-color .25s ease, color .25s ease;
+  }
+  body {
+    display: flex; flex-direction: column; min-height: 100dvh;
+    background-color: var(--bg); color: var(--fg);
+  }
+  /* 三阶段配色 */
+  body.theme-prep { background-color: #facc15; color: #14532d; }
+  body.theme-work { background-color: #16a34a; color: #fde047; }
+  body.theme-rest { background-color: #0284c7; color: #ffffff; }
 
-  header { display: flex; justify-content: space-between; align-items: center;
-    padding: 12px 16px; font-size: 1.1rem; color: var(--muted); }
-  header .round { font-weight: 600; color: var(--fg); }
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 16px; font-size: 1.05rem; font-weight: 600;
+    opacity: .9;
+  }
+  main {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; padding: 0 16px;
+  }
+  #phase {
+    font-size: clamp(1.8rem, 8vw, 3.8rem); font-weight: 900; letter-spacing: .08em;
+    min-height: 1.2em;
+  }
+  #clock {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums; font-weight: 800;
+    font-size: clamp(6rem, 34vw, 26rem); line-height: 1; margin: .05em 0;
+  }
+  body.theme-work #clock { text-shadow: 0 0 .15em rgba(253,224,71,.35); }
+  #sub {
+    font-size: clamp(1.2rem, 5vw, 2.2rem); font-weight: 700;
+    min-height: 1.3em; font-variant-numeric: tabular-nums;
+  }
+  #next {
+    font-size: clamp(1rem, 4vw, 1.6rem); opacity: .85; margin-top: .4em;
+    min-height: 1.3em; font-variant-numeric: tabular-nums;
+  }
 
-  main { flex: 1; display: flex; flex-direction: column; align-items: center;
-    justify-content: center; text-align: center; padding: 0 16px; }
-  #phase { font-size: clamp(1.6rem, 7vw, 3.5rem); font-weight: 800; letter-spacing: .12em;
-    text-transform: uppercase; min-height: 1.2em; }
-  #phase.prep   { color: #ffd23d; }
-  #phase.sprint { color: var(--sprint); }
-  #phase.normal { color: var(--fg); }
-  #phase.rest   { color: var(--rest); }
-  #phase.done   { color: var(--green); }
-  #clock { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-variant-numeric: tabular-nums; font-weight: 700; color: var(--green);
-    font-size: clamp(6rem, 32vw, 26rem); line-height: 1; margin: .05em 0;
-    text-shadow: 0 0 .15em rgba(34,255,85,.35); }
-  #sub { font-size: clamp(1.4rem, 6vw, 2.6rem); font-weight: 600; color: var(--green-soft); min-height: 1.3em;
-    font-variant-numeric: tabular-nums; }
-  #next { font-size: clamp(1.15rem, 4.5vw, 1.9rem); color: var(--green-soft); opacity: .8; margin-top: .4em; min-height: 1.3em;
-    font-variant-numeric: tabular-nums; }
-
-  .controls { display: flex; gap: 12px; justify-content: center; padding: 16px; flex-wrap: wrap; }
-  button { font: inherit; font-size: 1.15rem; font-weight: 600; border: 1px solid var(--line);
-    background: var(--panel); color: var(--fg); border-radius: 12px; padding: 14px 26px;
-    cursor: pointer; min-width: 120px; }
-  button.primary { background: var(--green); color: #000; border-color: var(--green); }
-  button[hidden] { display: none; }
+  .controls {
+    display: flex; gap: 12px; justify-content: center; padding: 16px; flex-wrap: wrap;
+  }
+  button {
+    font: inherit; font-size: 1.1rem; font-weight: 700;
+    border: 1px solid #111827; background: #111827; color: #facc15;
+    border-radius: 12px; padding: 14px 28px; cursor: pointer; min-width: 120px;
+  }
+  button.primary { background: #111827; color: #facc15; }
   button:active { transform: scale(.97); }
+  button[hidden] { display: none; }
 
-  details { margin: 0 16px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
-  summary { padding: 14px 16px; cursor: pointer; font-weight: 600; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 12px; padding: 0 16px 16px; }
-  label { display: flex; flex-direction: column; gap: 6px; font-size: .9rem; color: var(--muted); }
-  input[type=number] { font: inherit; font-size: 1.1rem; padding: 10px; border-radius: 8px;
-    border: 1px solid var(--line); background: #000; color: var(--fg); width: 100%; }
-  .row { display: flex; gap: 12px; align-items: center; padding: 0 16px 16px; flex-wrap: wrap; }
-  .row label { flex-direction: row; align-items: center; gap: 8px; }
-  .summary { padding: 0 16px 16px; color: var(--muted); font-size: .9rem; }
-  .row button { min-width: 0; padding: 10px 16px; font-size: .95rem; }
+  details {
+    margin: 0 16px 16px; border: 1px solid var(--line);
+    border-radius: 12px; background: var(--panel); color: var(--panel-fg);
+  }
+  summary {
+    padding: 14px 16px; cursor: pointer; font-weight: 700; color: var(--accent);
+  }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px; padding: 0 16px 16px;
+  }
+  label {
+    display: flex; flex-direction: column; gap: 6px;
+    font-size: .95rem; color: #cbd5e1;
+  }
+  input[type=number] {
+    font: inherit; font-size: 1.15rem; padding: 10px; border-radius: 8px;
+    border: 1px solid #4b5563; background: #000; color: #fff; width: 100%;
+  }
+  .row {
+    display: flex; gap: 12px; align-items: center; padding: 0 16px 16px; flex-wrap: wrap;
+  }
+  .row label { flex-direction: row; align-items: center; gap: 8px; color: #e5e7eb; }
+  .summary { padding: 0 16px 16px; color: #9ca3af; font-size: .9rem; }
+  .row button {
+    min-width: 0; padding: 10px 16px; font-size: .95rem;
+    background: #374151; color: #fff; border-color: #6b7280;
+  }
 </style>
 </head>
-<body>
+<body class="theme-prep">
 <header>
-  <span class="round" id="roundLabel">Ready</span>
+  <span id="roundLabel">准备</span>
   <span id="totalLabel"></span>
 </header>
 
 <main>
-  <div id="phase"></div>
+  <div id="phase">准备</div>
   <div id="clock">0:10</div>
   <div id="sub"></div>
   <div id="next"></div>
 </main>
 
 <div class="controls">
-  <button class="primary" id="startBtn">Start</button>
-  <button id="resetBtn">Reset</button>
-  <button id="installBtn" hidden>Install app</button>
+  <button class="primary" id="startBtn">开始</button>
+  <button id="resetBtn">重置</button>
+  <button id="installBtn" hidden>安装应用</button>
 </div>
 
 <details id="settings">
-  <summary>Settings</summary>
+  <summary>设置</summary>
   <div class="grid">
-    <label>Preparation (s)<input type="number" id="prep" min="0" max="600"></label>
-    <label>Sprint (s)<input type="number" id="sprint" min="1" max="600"></label>
-    <label>Normal (s)<input type="number" id="normal" min="0" max="600"></label>
-    <label>Round length (s)<input type="number" id="round" min="1" max="3600"></label>
-    <label>Break (s)<input type="number" id="rest" min="0" max="3600"></label>
-    <label>Rounds<input type="number" id="rounds" min="1" max="50"></label>
-    <label>Volume (%)<input type="number" id="volume" min="0" max="100"></label>
+    <label>准备时间（秒）<input type="number" id="prep" min="0" max="600"></label>
+    <label>回合时间（秒）<input type="number" id="round" min="1" max="3600"></label>
+    <label>组间休息（秒）<input type="number" id="rest" min="0" max="3600"></label>
+    <label>回合数<input type="number" id="rounds" min="1" max="50"></label>
   </div>
   <div class="row">
-    <label><input type="checkbox" id="countdown"> Countdown pips in the last 3 s of prep &amp; breaks</label>
+    <label><input type="checkbox" id="countdown"> 准备和休息最后 3 秒倒计时提示音</label>
   </div>
   <div class="row">
-    <button id="testShort">Test short tone</button>
-    <button id="testLong">Test long tone</button>
-    <button id="defaults">Restore defaults</button>
+    <button id="testShort">试听短音</button>
+    <button id="testLong">试听长音</button>
+    <button id="defaults">恢复默认</button>
   </div>
   <div class="summary" id="planSummary"></div>
 </details>
 
 <script>
 (() => {
-  const DEFAULTS = { prep: 10, sprint: 10, normal: 20, round: 180, rest: 60, rounds: 4, volume: 80, countdown: true };
-  const KEY = 'boxing-timer-settings';
+  const DEFAULTS = { prep: 10, round: 180, rest: 60, rounds: 3, countdown: true };
+  const KEY = 'boxing-timer-cn-v1';
+  const FIXED_VOLUME = 0.8; // 音量固定 80%
   const $ = id => document.getElementById(id);
-  const fields = ['prep', 'sprint', 'normal', 'round', 'rest', 'rounds', 'volume'];
+  const fields = ['prep', 'round', 'rest', 'rounds'];
 
-  // ---------- settings ----------
   let cfg = { ...DEFAULTS };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 
@@ -140,32 +171,24 @@
     try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
   }
 
-  // ---------- plan ----------
-  // A list of segments: {type, dur, round, label}
+  // 生成训练计划：准备 -> (回合 -> 休息) -> 回合...
   function buildPlan(c) {
     const segs = [];
     if (c.prep > 0) segs.push({ type: 'prep', dur: c.prep, round: 0 });
     for (let r = 1; r <= c.rounds; r++) {
-      let left = c.round, sprint = true;
-      while (left > 0) {
-        const want = sprint ? c.sprint : c.normal;
-        if (want > 0) {
-          const d = Math.min(want, left);
-          segs.push({ type: sprint ? 'sprint' : 'normal', dur: d, round: r });
-          left -= d;
-        }
-        sprint = !sprint;
+      segs.push({ type: 'work', dur: c.round, round: r });
+      if (r < c.rounds && c.rest > 0) {
+        segs.push({ type: 'rest', dur: c.rest, round: r });
       }
-      if (r < c.rounds && c.rest > 0) segs.push({ type: 'rest', dur: c.rest, round: r });
     }
     let t = 0;
-    segs.forEach(s => { s.start = t; t += s.dur; });
+    segs.forEach(s => { s.start = t; s.end = t + s.dur; t += s.dur; });
     return { segs, total: t };
   }
 
-  const NAMES = { prep: 'Get ready', sprint: 'Sprint', normal: 'Normal', rest: 'Break', done: 'Done' };
+  const NAMES = { prep: '准备', work: '训练', rest: '休息', done: '完成' };
 
-  // ---------- audio ----------
+  // ---------- 声音 ----------
   let ac = null;
   function audio() {
     if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -173,183 +196,214 @@
     return ac;
   }
   function tone(freq, dur, when = 0) {
-    const a = audio();
-    const t0 = a.currentTime + when;
-    const vol = (cfg.volume / 100) * 0.6;
-    const o = a.createOscillator(), g = a.createGain();
-    o.type = 'square';
-    o.frequency.value = freq;
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t0 + 0.01);
-    g.gain.setValueAtTime(Math.max(vol, 0.0002), t0 + dur - 0.05);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g).connect(a.destination);
-    o.start(t0); o.stop(t0 + dur + 0.02);
+    try {
+      const a = audio();
+      const t0 = a.currentTime + when;
+      const vol = FIXED_VOLUME * 0.6;
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = 'square';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t0 + 0.01);
+      g.gain.setValueAtTime(Math.max(vol, 0.0002), t0 + dur - 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g).connect(a.destination);
+      o.start(t0); o.stop(t0 + dur + 0.02);
+    } catch (e) {}
   }
-  const shortTone = () => tone(1000, 0.18);                      // between short intervals
-  const longTone  = () => tone(660, 1.4);                        // start/end of the breaks
-  const pip       = () => tone(1400, 0.07);                      // optional countdown
+  const shortTone = () => tone(1000, 0.18);
+  const longTone  = () => tone(660, 1.4);
+  const pip       = () => tone(1400, 0.07);
   const finalTone = () => { tone(660, 0.6); tone(660, 0.6, 0.8); tone(880, 1.4, 1.6); };
 
-  // ---------- wake lock ----------
+  // ---------- 屏幕常亮 ----------
   let wakeLock = null;
   async function keepAwake(on) {
     try {
       if (on && 'wakeLock' in navigator && !wakeLock) {
         wakeLock = await navigator.wakeLock.request('screen');
         wakeLock.addEventListener('release', () => { wakeLock = null; });
-      } else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+      } else if (!on && wakeLock) {
+        await wakeLock.release(); wakeLock = null;
+      }
     } catch (e) {}
   }
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && state === 'running') keepAwake(true);
+    if (document.visibilityState === 'visible' && state === 'running') {
+      keepAwake(true);
+      tick(); // 回到前台立刻对齐
+    }
   });
 
-  // ---------- engine ----------
+  // ---------- 计时引擎（Date.now 绝对时间，不漂移）----------
   let plan = buildPlan(cfg);
-  let state = 'idle';            // idle | running | paused | done
-  let startedAt = 0;             // performance.now() when elapsed was 0
-  let pausedElapsed = 0;
+  let state = 'idle'; // idle | running | paused | done
+  let startedAtMs = 0; // Date.now() - pausedMs
+  let pausedMs = 0;
   let segIndex = -1;
   let lastPipSec = null;
   let timer = null;
 
   const fmt = s => {
-    s = Math.max(0, Math.ceil(s - 1e-6));
+    s = Math.max(0, Math.ceil(s - 1e-4));
     return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   };
-  const elapsed = () => state === 'running' ? (performance.now() - startedAt) / 1000 : pausedElapsed;
+  const elapsedSec = () => {
+    const ms = state === 'running' ? (Date.now() - startedAtMs) : pausedMs;
+    return Math.max(0, ms / 1000);
+  };
 
   function findSeg(t) {
     const s = plan.segs;
-    for (let i = 0; i < s.length; i++) if (t < s[i].start + s[i].dur) return i;
+    for (let i = 0; i < s.length; i++) {
+      if (t < s[i].end) return i;
+    }
     return s.length;
+  }
+
+  function setTheme(type) {
+    document.body.classList.remove('theme-prep', 'theme-work', 'theme-rest');
+    if (type === 'work') document.body.classList.add('theme-work');
+    else if (type === 'rest') document.body.classList.add('theme-rest');
+    else document.body.classList.add('theme-prep');
   }
 
   function onEnterSegment(i, prev) {
     const seg = plan.segs[i];
     if (!seg) { finalTone(); return; }
     const prevSeg = prev >= 0 ? plan.segs[prev] : null;
-    // Long tone marks the breaks: entering a break, and leaving a break / prep into a round.
-    if (seg.type === 'rest' || (prevSeg && (prevSeg.type === 'rest' || prevSeg.type === 'prep'))) longTone();
-    else if (!prevSeg && seg.type !== 'prep') longTone();   // no prep: start round 1 with long tone
+    // 进入休息、离开休息进入训练、或直接开始第一回合：长音；其他切换：短音
+    if (seg.type === 'rest') longTone();
+    else if (seg.type === 'work' && (!prevSeg || prevSeg.type === 'rest' || prevSeg.type === 'prep')) longTone();
     else if (prevSeg) shortTone();
   }
 
   function tick() {
-    const t = elapsed();
+    const t = elapsedSec();
     const i = findSeg(t);
+
     if (i !== segIndex) {
-      // Fire tones for the segment we're now in (skip intermediate ones if the tab was asleep).
       if (state === 'running') onEnterSegment(i, segIndex);
       segIndex = i;
       lastPipSec = null;
     }
+
     if (i >= plan.segs.length) { finish(); return; }
 
     const seg = plan.segs[i];
-    const remain = seg.start + seg.dur - t;
+    const remain = seg.end - t;
+
     if (cfg.countdown && state === 'running' && (seg.type === 'prep' || seg.type === 'rest')) {
       const sec = Math.ceil(remain);
-      if (sec <= 3 && sec >= 1 && sec !== lastPipSec) { lastPipSec = sec; pip(); }
+      if (sec <= 3 && sec >= 1 && sec !== lastPipSec) {
+        lastPipSec = sec;
+        pip();
+      }
     }
+
     render(seg, remain, t);
   }
 
   function render(seg, remain, t) {
-    const phase = $('phase');
-    phase.className = seg.type;
-    phase.textContent = NAMES[seg.type];
+    setTheme(seg.type);
+    $('phase').textContent = NAMES[seg.type];
     $('clock').textContent = fmt(remain);
 
-    if (seg.type === 'sprint' || seg.type === 'normal') {
-      $('roundLabel').textContent = `Round ${seg.round} / ${cfg.rounds}`;
-      const roundStart = plan.segs.find(s => s.round === seg.round && s.type !== 'rest' && s.type !== 'prep').start;
-      $('sub').textContent = 'Round time left ' + fmt(roundStart + cfg.round - t);
+    if (seg.type === 'work') {
+      $('roundLabel').textContent = `第 ${seg.round} / ${cfg.rounds} 回合`;
+      $('sub').textContent = `本回合剩余 ${fmt(remain)}`;
     } else if (seg.type === 'rest') {
-      $('roundLabel').textContent = `Break after round ${seg.round} / ${cfg.rounds}`;
-      $('sub').textContent = `Next: round ${seg.round + 1}`;
+      $('roundLabel').textContent = `第 ${seg.round} 回合后休息`;
+      $('sub').textContent = `下一回合：第 ${seg.round + 1} 回合`;
     } else {
-      $('roundLabel').textContent = 'Preparation';
-      $('sub').textContent = `${cfg.rounds} rounds ahead`;
+      $('roundLabel').textContent = '准备阶段';
+      $('sub').textContent = `共 ${cfg.rounds} 回合`;
     }
+
     const nxt = plan.segs[segIndex + 1];
-    $('next').textContent = nxt ? `Then: ${NAMES[nxt.type]} ${fmt(nxt.dur)}` : 'Last interval';
-    $('totalLabel').textContent = 'Total left ' + fmt(plan.total - t);
+    $('next').textContent = nxt ? `下一阶段：${NAMES[nxt.type]} ${fmt(nxt.dur)}` : '最后一个阶段';
+    $('totalLabel').textContent = `总剩余 ${fmt(plan.total - t)}`;
   }
 
   function renderIdle() {
     plan = buildPlan(cfg);
     const first = plan.segs[0];
-    $('phase').className = first ? first.type : '';
-    $('phase').textContent = first ? NAMES[first.type] : '';
+    setTheme(first ? first.type : 'prep');
+    $('phase').textContent = first ? NAMES[first.type] : NAMES.prep;
     $('clock').textContent = fmt(first ? first.dur : 0);
-    $('roundLabel').textContent = 'Ready';
-    $('sub').textContent = `${cfg.rounds} × ${fmt(cfg.round)} rounds, ${fmt(cfg.rest)} breaks`;
+    $('roundLabel').textContent = '准备就绪';
+    $('sub').textContent = `共 ${cfg.rounds} 回合，每回合 ${fmt(cfg.round)}，休息 ${fmt(cfg.rest)}`;
     $('next').textContent = '';
-    $('totalLabel').textContent = 'Total ' + fmt(plan.total);
+    $('totalLabel').textContent = `总时长 ${fmt(plan.total)}`;
     $('planSummary').textContent =
-      `Each round: ${cfg.sprint}s sprint / ${cfg.normal}s normal, repeated for ${cfg.round}s. ` +
-      `Total workout ${fmt(plan.total)} including ${cfg.prep}s preparation.`;
+      `训练计划：准备 ${cfg.prep} 秒 → ${cfg.rounds} 回合 × ${cfg.round} 秒，回合间休息 ${cfg.rest} 秒。总时长 ${fmt(plan.total)}。`;
   }
 
   function start() {
-    audio(); // unlock audio on the user's tap
+    audio();
     if (state === 'idle' || state === 'done') {
       readInputs();
       plan = buildPlan(cfg);
       if (!plan.segs.length) return;
-      pausedElapsed = 0;
+      pausedMs = 0;
       segIndex = -1;
     }
-    startedAt = performance.now() - pausedElapsed * 1000;
+    startedAtMs = Date.now() - pausedMs;
     state = 'running';
-    $('startBtn').textContent = 'Pause';
+    $('startBtn').textContent = '暂停';
     $('settings').open = false;
     keepAwake(true);
     clearInterval(timer);
-    timer = setInterval(tick, 50);
+    timer = setInterval(tick, 100);
     tick();
   }
+
   function pause() {
-    pausedElapsed = elapsed();
+    pausedMs = Date.now() - startedAtMs;
     state = 'paused';
     clearInterval(timer);
-    $('startBtn').textContent = 'Resume';
+    $('startBtn').textContent = '继续';
     keepAwake(false);
   }
+
   function finish() {
     clearInterval(timer);
     state = 'done';
     keepAwake(false);
-    $('phase').className = 'done';
-    $('phase').textContent = NAMES.done;
+    setTheme('work');
+    $('phase').textContent = '完成';
     $('clock').textContent = '0:00';
-    $('roundLabel').textContent = `${cfg.rounds} rounds complete`;
-    $('sub').textContent = 'Great work!';
+    $('roundLabel').textContent = `${cfg.rounds} 回合已完成`;
+    $('sub').textContent = '训练结束，辛苦了！';
     $('next').textContent = '';
     $('totalLabel').textContent = '';
-    $('startBtn').textContent = 'Start again';
+    $('startBtn').textContent = '再来一次';
   }
+
   function reset() {
     clearInterval(timer);
     state = 'idle';
-    pausedElapsed = 0;
+    pausedMs = 0;
     segIndex = -1;
     keepAwake(false);
-    $('startBtn').textContent = 'Start';
+    $('startBtn').textContent = '开始';
     renderIdle();
   }
 
   $('startBtn').addEventListener('click', () => state === 'running' ? pause() : start());
   $('resetBtn').addEventListener('click', reset);
-  $('testShort').addEventListener('click', () => { readInputs(); shortTone(); });
-  $('testLong').addEventListener('click', () => { readInputs(); longTone(); });
-  $('defaults').addEventListener('click', () => { cfg = { ...DEFAULTS }; writeInputs(); readInputs(); if (state === 'idle' || state === 'done') reset(); });
+  $('testShort').addEventListener('click', () => { audio(); shortTone(); });
+  $('testLong').addEventListener('click', () => { audio(); longTone(); });
+  $('defaults').addEventListener('click', () => {
+    cfg = { ...DEFAULTS };
+    writeInputs();
+    readInputs();
+    if (state === 'idle' || state === 'done') reset();
+  });
   document.querySelectorAll('#settings input').forEach(el => el.addEventListener('change', () => {
     readInputs();
     if (state === 'idle' || state === 'done') reset();
-    else $('planSummary').textContent = 'Changes apply after Reset.';
+    else $('planSummary').textContent = '修改将在点击“重置”后生效。';
   }));
   document.addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT') return;
@@ -357,111 +411,23 @@
     if (e.key === 'r' || e.key === 'R') reset();
   });
 
-  // ---------- install (PWA) ----------
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
   let installEvt = null;
   window.addEventListener('beforeinstallprompt', e => {
-    e.preventDefault();
-    installEvt = e;
-    $('installBtn').hidden = false;
+    e.preventDefault(); installEvt = e; $('installBtn').hidden = false;
   });
   $('installBtn').addEventListener('click', async () => {
     if (!installEvt) return;
     installEvt.prompt();
     try { await installEvt.userChoice; } catch (e) {}
-    installEvt = null;
-    $('installBtn').hidden = true;
+    installEvt = null; $('installBtn').hidden = true;
   });
   window.addEventListener('appinstalled', () => { $('installBtn').hidden = true; });
 
   writeInputs();
   renderIdle();
-})();
-</script>
-<!-- 自定义三阶段配色 -->
-<script>
-(function () {
-  // 排除设置面板，避免输入框看不清
-  var firstInput = document.querySelector('input');
-  if (firstInput) {
-    var panel = firstInput.parentElement;
-    while (panel && panel !== document.body && panel.querySelectorAll('input').length < 3) {
-      panel = panel.parentElement;
-    }
-    if (panel && panel !== document.body) {
-      panel.classList.add('keep-panel');
-      panel.style.setProperty('background-color', '#111827', 'important');
-    }
-  }
-
-  function getPhase() {
-    var texts = [];
-    document.querySelectorAll('h1,h2,h3,h4,div,span,p').forEach(function (el) {
-      if (el.closest('.keep-panel') || el.closest('button')) return;
-      if (el.children.length > 2) return;
-      var t = (el.textContent || '').trim();
-      if (!t || t.length > 40) return;
-      // 排除总览文字，避免误判
-      if (/rounds.*breaks|preparation|round length|volume|settings|total/i.test(t)) return;
-      texts.push(t);
-    });
-    var s = texts.join(' | ');
-
-    // 1. 休息阶段：红底白字
-    if (/\brest\b|\bbreak\b/i.test(s)) return 'break';
-
-    // 2. 训练阶段：绿底黄字
-    if (/\bwork\b|\bfight\b|\bgo\b|\bsprint\b|\bnormal\b|\bround\b/i.test(s)) return 'work';
-
-    // 3. 准备/待机：黄底绿字
-    return 'prep';
-  }
-
-  function applyTheme() {
-    var phase = getPhase();
-    var bg, fg;
-
-    if (phase === 'work') {
-      bg = '#16a34a'; // 绿底
-      fg = '#fde047'; // 黄字
-    } else if (phase === 'break') {
-      bg = '#0284c7'; // 红底
-      fg = '#ffffff'; // 白字
-    } else {
-      bg = '#facc15'; // 黄底
-      fg = '#16a34a'; // 绿字
-    }
-
-    document.documentElement.style.setProperty('background-color', bg, 'important');
-    document.body.style.setProperty('background-color', bg, 'important');
-
-    document.querySelectorAll('body *').forEach(function (el) {
-      if (el.closest('.keep-panel')) return;
-      if (el.tagName === 'BUTTON' || el.closest('button')) return;
-      if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA') return;
-      el.style.setProperty('color', fg, 'important');
-      el.style.setProperty('text-shadow', 'none', 'important');
-    });
-
-    // 主界面按钮
-    document.querySelectorAll('button').forEach(function (btn) {
-      btn.style.setProperty('background-color', '#111827', 'important');
-      btn.style.setProperty('color', '#facc15', 'important');
-      btn.style.setProperty('border-color', '#facc15', 'important');
-    });
-
-    // 设置面板里的按钮保持深灰白字
-    document.querySelectorAll('.keep-panel button').forEach(function (btn) {
-      btn.style.setProperty('background-color', '#374151', 'important');
-      btn.style.setProperty('color', '#ffffff', 'important');
-      btn.style.setProperty('border-color', '#6b7280', 'important');
-    });
-  }
-
-  applyTheme();
-  setInterval(applyTheme, 250);
 })();
 </script>
 </body>
