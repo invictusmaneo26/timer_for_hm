@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Boxing Timer">
 <style>
   :root {
+    color-scheme: dark;
     --prep-bg: #f7f000;
     --prep-fg: #000000;
     --work-bg: #76ff03;
@@ -77,7 +78,7 @@
   .phase-label {
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: clamp(1.8rem, min(9vw, 8vh), 3.6rem);
+    font-size: clamp(2rem, min(11vw, 9vh), 4.2rem);
     letter-spacing: .05em;
     line-height: 1;
     text-transform: uppercase;
@@ -87,10 +88,10 @@
     font-family: var(--font-display);
     font-weight: 900;
     font-variant-numeric: tabular-nums;
-    font-size: clamp(4rem, min(25vw, 24vh), 12rem);
+    font-size: clamp(5rem, min(42vw, 32vh), 16rem);
     line-height: .95;
     letter-spacing: -.02em;
-    margin: .08em 0 .04em;
+    margin: .06em 0 .04em;
     white-space: nowrap;
     max-width: 100%;
   }
@@ -98,7 +99,7 @@
   .round-sub {
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: clamp(.95rem, min(4.2vw, 3.5vh), 1.5rem);
+    font-size: clamp(1.05rem, min(4.8vw, 4vh), 1.7rem);
     letter-spacing: .04em;
     opacity: .9;
   }
@@ -179,19 +180,20 @@
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(0,0,0,.75);
     display: none; align-items: flex-end; justify-content: center;
-    z-index: 50; padding: 16px;
+    z-index: 50; padding: 12px;
   }
   .modal-backdrop.open { display: flex; }
   .settings-panel {
-    width: 100%; max-width: 460px;
-    max-height: 86dvh; overflow-y: auto;
+    width: 100%; max-width: 480px;
+    max-height: 88dvh; overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     background: #141414; color: #fff;
     border: 1px solid #333; border-radius: 16px;
-    padding: 18px; box-shadow: 0 10px 40px rgba(0,0,0,.6);
+    padding: 16px; box-shadow: 0 10px 40px rgba(0,0,0,.6);
   }
   .settings-head {
     display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     font-family: var(--font-display); font-size: 1.2rem;
   }
   .close-btn {
@@ -200,7 +202,7 @@
   }
   .lang-row {
     display: flex; align-items: center; gap: 8px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
   .lang-row > span {
     font-size: .82rem; color: #bbb; font-weight: 700; margin-right: 4px;
@@ -208,48 +210,73 @@
   .lang-btn {
     flex: 1;
     background: #2c2c2e; color: #fff;
-    padding: 9px 12px; border-radius: 8px;
+    padding: 8px 12px; border-radius: 8px;
     font-weight: 800; font-size: .9rem;
     border: 2px solid transparent;
   }
   .lang-btn.active {
     background: #76ff03; color: #000;
   }
-  .grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
-    margin-bottom: 14px;
+  .section-title {
+    font-size: .76rem; font-weight: 900; color: #76ff03;
+    text-transform: uppercase; letter-spacing: .08em;
+    margin: 14px 0 8px; padding-top: 12px;
+    border-top: 1px solid #2a2a2a;
   }
-  .grid label {
-    display: flex; flex-direction: column; gap: 6px;
-    font-size: .85rem; color: #bbb; font-weight: 700;
+  .section-title:first-of-type { margin-top: 4px; }
+
+  .time-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin-bottom: 10px;
   }
-  .grid input[type=number] {
-    font: inherit; font-size: 1.2rem; font-weight: 800;
-    padding: 10px; border-radius: 8px;
-    border: 1px solid #444; background: #000; color: #fff;
-    width: 100%;
+  .time-grid label {
+    display: flex; flex-direction: column; gap: 5px;
+    font-size: .82rem; color: #bbb; font-weight: 700;
   }
-  .check-row {
+  .time-row {
+    display: flex; align-items: center; gap: 4px;
+  }
+  .time-row select,
+  .rounds-wrap select {
+    font: inherit; font-size: 1.05rem; font-weight: 800;
+    padding: 10px 6px; border-radius: 8px;
+    border: 1px solid #444;
+    background: #000; color: #fff;
+    text-align: center;
+    width: 100%; min-width: 0;
+  }
+  .time-row span {
+    color: #76ff03; font-weight: 900; font-size: 1.1rem;
+  }
+
+  .cd-row {
+    display: flex; align-items: center; gap: 10px;
+    margin: 8px 0 12px; flex-wrap: wrap;
+  }
+  .cd-row label {
     display: flex; align-items: center; gap: 8px;
-    margin: 10px 0 14px; color: #ddd; font-size: .92rem;
+    color: #ddd; font-size: .9rem; font-weight: 700;
+  }
+  .cd-row input[type=number] {
+    width: 86px;
+    font: inherit; font-size: 1.05rem; font-weight: 800;
+    padding: 8px; border-radius: 8px;
+    border: 1px solid #444; background: #000; color: #fff;
+    text-align: center;
   }
   .btn-row {
-    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
   }
   .btn-row button {
-    flex: 1; min-width: 110px;
+    flex: 1; min-width: 100px;
     background: #2c2c2e; color: #fff;
-    padding: 10px 12px; border-radius: 8px;
-    font-weight: 700; font-size: .9rem;
-  }
-  .btn-row button.primary {
-    background: #76ff03; color: #000;
+    padding: 10px 10px; border-radius: 8px;
+    font-weight: 700; font-size: .88rem;
   }
   .summary-text {
     color: #888; font-size: .82rem; line-height: 1.4;
   }
 
-  /* 中文模式：文字用中文字体，数字继续用窄体数字 */
   body.lang-zh .phase-label,
   body.lang-zh .round-sub,
   body.lang-zh .top-bar,
@@ -258,9 +285,10 @@
   body.lang-zh .up-next-name,
   body.lang-zh button,
   body.lang-zh .settings-head,
-  body.lang-zh .grid label,
-  body.lang-zh .check-row,
-  body.lang-zh .summary-text {
+  body.lang-zh .time-grid label,
+  body.lang-zh .cd-row label,
+  body.lang-zh .summary-text,
+  body.lang-zh .section-title {
     font-family: var(--font-zh);
     letter-spacing: 0;
   }
@@ -269,14 +297,11 @@
     font-family: var(--font-display);
   }
   body.lang-zh .phase-label {
-    font-size: clamp(1.9rem, min(10vw, 8.5vh), 3.8rem);
+    font-size: clamp(2rem, min(11vw, 9vh), 4.2rem);
   }
   body.lang-zh .main-btn {
     font-size: 1.05rem;
     padding: 0 4px;
-  }
-  body.lang-zh .stat-label {
-    font-size: clamp(.6rem, 2.4vw, .74rem);
   }
 
   @media (orientation: landscape) and (max-height: 540px) {
@@ -299,7 +324,7 @@
       padding: 12px;
     }
     .phase-label { font-size: clamp(1.4rem, min(6vw, 8vh), 2.4rem); }
-    .clock { font-size: clamp(3.6rem, min(22vw, 34vh), 11rem); }
+    .clock { font-size: clamp(4rem, min(36vw, 50vh), 15rem); }
     .up-next {
       grid-column: 2; grid-row: 1;
       border: none; border-left: 3px solid #0a0a0a;
@@ -330,7 +355,7 @@
   <main class="stage theme-prep" id="stage">
     <div class="phase-label" id="phaseLabel">READY</div>
     <div class="clock" id="clock">00:05</div>
-    <div class="round-sub" id="roundSub">3 ROUNDS</div>
+    <div class="round-sub" id="roundSub">3 ROUNDS × 03:00</div>
     <div class="corner-arrow left">«</div>
     <div class="corner-arrow right">»</div>
   </main>
@@ -368,36 +393,52 @@
       <button class="lang-btn" id="langZh">中文</button>
     </div>
 
-    <div class="grid">
+    <div class="section-title" id="lblTimeSection">TIME &amp; ROUNDS</div>
+    <div class="time-grid">
       <label>
-        <span id="lblPrep">READY TIME (S)</span>
-        <input type="number" id="prep" min="0" max="600">
+        <span id="lblPrep">READY TIME</span>
+        <div class="time-row">
+          <select id="prepMin"><option>00</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option><option>60</option></select>
+          <span>:</span>
+          <select id="prepSec"><option>00</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option></select>
+        </div>
       </label>
       <label>
-        <span id="lblRound">ROUND TIME (S)</span>
-        <input type="number" id="round" min="1" max="3600">
+        <span id="lblRound">ROUND TIME</span>
+        <div class="time-row">
+          <select id="roundMin"><option>00</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option><option>60</option></select>
+          <span>:</span>
+          <select id="roundSec"><option>00</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option></select>
+        </div>
       </label>
       <label>
-        <span id="lblRest">REST (S)</span>
-        <input type="number" id="rest" min="0" max="3600">
+        <span id="lblRest">REST TIME</span>
+        <div class="time-row">
+          <select id="restMin"><option>00</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option><option>60</option></select>
+          <span>:</span>
+          <select id="restSec"><option>00</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option></select>
+        </div>
       </label>
-      <label>
+      <label class="rounds-wrap">
         <span id="lblRounds">ROUNDS</span>
-        <input type="number" id="rounds" min="1" max="50">
+        <select id="rounds"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option></select>
       </label>
     </div>
 
-    <label class="check-row">
-      <input type="checkbox" id="countdown">
-      <span id="lblCountdown">Countdown pips in last 5s of READY, ROUND &amp; REST</span>
-    </label>
+    <div class="section-title" id="lblCdSection">COUNTDOWN</div>
+    <div class="cd-row">
+      <label>
+        <input type="checkbox" id="countdown">
+        <span id="lblCountdown">Enable countdown</span>
+      </label>
+      <label>
+        <span id="lblCdFrom">START FROM (S, 0=OFF)</span>
+        <input type="number" id="countdownFrom" min="0" max="60">
+      </label>
+    </div>
 
     <div class="btn-row">
-      <button id="testShort">TEST SHORT</button>
-      <button id="testLong">TEST BELL</button>
       <button id="resetBtn">RESET</button>
-    </div>
-    <div class="btn-row">
       <button id="defaultsBtn">RESTORE DEFAULTS</button>
     </div>
 
@@ -406,21 +447,24 @@
 </div>
 
 <script>
-(() => {
-  const DEFAULTS = { prep: 5, round: 180, rest: 60, rounds: 3, countdown: true, lang: 'en' };
-  const KEY = 'boxing-timer-en-v6';
-  const VOLUME = 0.8;
-  const $ = id => document.getElementById(id);
-  const fields = ['prep', 'round', 'rest', 'rounds'];
-
-  const fmt = sec => {
-    const s = Math.max(0, Math.ceil(sec - 1e-4));
-    const m = Math.floor(s / 60);
-    const r = s % 60;
-    return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+(function () {
+  var DEFAULTS = {
+    prep: 5, round: 180, rest: 60, rounds: 3,
+    countdown: true, countdownFrom: 5,
+    lang: 'en'
   };
+  var KEY = 'boxing-timer-en-v13';
+  var VOLUME = 0.86;
+  function $(id) { return document.getElementById(id); }
 
-  const I18N = {
+  function fmt(sec) {
+    var s = Math.max(0, Math.ceil(sec - 0.0001));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  var I18N = {
     en: {
       title: 'Boxing Timer',
       appTitle: 'Boxing Timer',
@@ -431,33 +475,32 @@
       finished: 'FINISHED',
       roundsLeft: 'ROUNDS LEFT',
       currentRound: 'CURRENT ROUND',
-      start: 'START',
-      pause: 'PAUSE',
-      resume: 'RESUME',
-      again: 'AGAIN',
+      start: 'START', pause: 'PAUSE', resume: 'RESUME', again: 'AGAIN',
       readyTop: 'READY',
-      roundTop: (r, total) => `ROUND ${r} / ${total}`,
-      roundSub: (r, total) => `ROUND ${r} OF ${total}`,
-      restTop: r => `REST AFTER R${r}`,
-      restSub: next => `NEXT: ROUND ${next}`,
-      total: t => `TOTAL ${t}`,
-      roundsInfo: (rounds, time) => `${rounds} ROUNDS × ${time}`,
+      roundTop: function (r, total) { return 'ROUND ' + r + ' / ' + total; },
+      roundSub: function (r, total) { return 'ROUND ' + r + ' OF ' + total; },
+      restTop: function (r) { return 'REST AFTER R' + r; },
+      restSub: function (next) { return 'NEXT: ROUND ' + next; },
+      total: function (t) { return 'TOTAL ' + t; },
+      roundsInfo: function (rounds, time) { return rounds + ' ROUNDS × ' + time; },
       doneSub: 'GREAT JOB!',
       completeTop: 'COMPLETE',
       settings: 'SETTINGS',
       doneBtn: 'DONE',
       langLabel: 'LANGUAGE',
-      prepLabel: 'READY TIME (S)',
-      roundLabel: 'ROUND TIME (S)',
-      restLabel: 'REST (S)',
+      timeSection: 'TIME & ROUNDS',
+      prepLabel: 'READY TIME',
+      roundLabel: 'ROUND TIME',
+      restLabel: 'REST TIME',
       roundsLabel: 'ROUNDS',
-      countdownLabel: 'Countdown pips in last 5s of READY, ROUND & REST',
-      testShort: 'TEST SHORT',
-      testBell: 'TEST BELL',
+      cdSection: 'COUNTDOWN',
+      cdFrom: 'START FROM (S, 0=OFF)',
+      countdownLabel: 'Enable countdown',
       reset: 'RESET',
       defaults: 'RESTORE DEFAULTS',
-      summary: (c, totalStr) =>
-        `${c.prep}s ready → ${c.rounds} × ${fmt(c.round)} rounds with ${fmt(c.rest)} breaks. Total ${totalStr}.`
+      summary: function (c, totalStr) {
+        return c.prep + 's ready → ' + c.rounds + ' × ' + fmt(c.round) + ' rounds with ' + fmt(c.rest) + ' breaks. Total ' + totalStr + '.';
+      }
     },
     zh: {
       title: '搏击训练计时器',
@@ -469,216 +512,310 @@
       finished: '已完成',
       roundsLeft: '剩余回合',
       currentRound: '当前回合',
-      start: '开始',
-      pause: '暂停',
-      resume: '继续',
-      again: '再来一次',
+      start: '开始', pause: '暂停', resume: '继续', again: '再来一次',
       readyTop: '准备',
-      roundTop: (r, total) => `第 ${r} / ${total} 回合`,
-      roundSub: (r, total) => `第 ${r} / 共 ${total} 回合`,
-      restTop: r => `第 ${r} 回合后休息`,
-      restSub: next => `下一阶段：第 ${next} 回合`,
-      total: t => `总计 ${t}`,
-      roundsInfo: (rounds, time) => `${rounds} 回合 × ${time}`,
+      roundTop: function (r, total) { return '第 ' + r + ' / ' + total + ' 回合'; },
+      roundSub: function (r, total) { return '第 ' + r + ' / 共 ' + total + ' 回合'; },
+      restTop: function (r) { return '第 ' + r + ' 回合后休息'; },
+      restSub: function (next) { return '下一阶段：第 ' + next + ' 回合'; },
+      total: function (t) { return '总计 ' + t; },
+      roundsInfo: function (rounds, time) { return rounds + ' 回合 × ' + time; },
       doneSub: '训练完成，辛苦了！',
       completeTop: '已完成',
       settings: '设置',
       doneBtn: '完成',
       langLabel: '语言',
-      prepLabel: '准备时间（秒）',
-      roundLabel: '回合时间（秒）',
-      restLabel: '组间休息（秒）',
+      timeSection: '时间与回合',
+      prepLabel: '准备时间',
+      roundLabel: '回合时间',
+      restLabel: '组间休息',
       roundsLabel: '回合数',
-      countdownLabel: '准备、回合、休息最后 5 秒倒计时提示音',
-      testShort: '试听短音',
-      testBell: '试听铃声',
+      cdSection: '倒计时提示',
+      cdFrom: '从第几秒开始（0=关闭）',
+      countdownLabel: '开启倒计时',
       reset: '重置',
       defaults: '恢复默认',
-      summary: (c, totalStr) =>
-        `准备 ${c.prep} 秒 → ${c.rounds} 回合 × ${fmt(c.round)}，回合间休息 ${fmt(c.rest)}。总时长 ${totalStr}。`
+      summary: function (c, totalStr) {
+        return '准备 ' + c.prep + ' 秒 → ' + c.rounds + ' 回合 × ' + fmt(c.round) + '，回合间休息 ' + fmt(c.rest) + '。总时长 ' + totalStr + '。';
+      }
     }
   };
 
-  let cfg = { ...DEFAULTS };
-  try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  var cfg = {};
+  for (var k in DEFAULTS) cfg[k] = DEFAULTS[k];
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved) {
+      if (typeof saved.prep === 'number') cfg.prep = saved.prep;
+      if (typeof saved.round === 'number') cfg.round = saved.round;
+      if (typeof saved.rest === 'number') cfg.rest = saved.rest;
+      if (typeof saved.rounds === 'number') cfg.rounds = saved.rounds;
+      if (typeof saved.countdown === 'boolean') cfg.countdown = saved.countdown;
+      if (typeof saved.countdownFrom === 'number') cfg.countdownFrom = saved.countdownFrom;
+      if (saved.lang === 'zh' || saved.lang === 'en') cfg.lang = saved.lang;
+    }
+  } catch (e) {}
   if (cfg.lang !== 'zh' && cfg.lang !== 'en') cfg.lang = 'en';
 
   function saveCfg() {
     try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
   }
 
-  function writeInputs() {
-    fields.forEach(f => $(f).value = cfg[f]);
-    $('countdown').checked = !!cfg.countdown;
+  function setTimeSelects(prefix, seconds) {
+    var s = Math.max(0, Math.round(seconds));
+    var m = Math.min(60, Math.floor(s / 60));
+    var r = s % 60;
+    $(prefix + 'Min').value = (m < 10 ? '0' : '') + m;
+    $(prefix + 'Sec').value = (r < 10 ? '0' : '') + r;
   }
+
+  function getTimeSelects(prefix) {
+    var m = Number($(prefix + 'Min').value) || 0;
+    var s = Number($(prefix + 'Sec').value) || 0;
+    return m * 60 + s;
+  }
+
+  function writeInputs() {
+    setTimeSelects('prep', cfg.prep);
+    setTimeSelects('round', cfg.round);
+    setTimeSelects('rest', cfg.rest);
+    $('rounds').value = String(cfg.rounds);
+    $('countdown').checked = !!cfg.countdown;
+    $('countdownFrom').value = cfg.countdownFrom;
+  }
+
   function readInputs() {
-    fields.forEach(f => {
-      const el = $(f);
-      let v = Math.round(Number(el.value));
-      if (!Number.isFinite(v)) v = DEFAULTS[f];
-      v = Math.min(Number(el.max), Math.max(Number(el.min), v));
-      cfg[f] = v;
-    });
+    cfg.prep = Math.max(0, Math.min(3660, getTimeSelects('prep')));
+    var rd = getTimeSelects('round');
+    cfg.round = Math.max(1, Math.min(3660, rd || 60));
+    cfg.rest = Math.max(0, Math.min(3660, getTimeSelects('rest')));
+    cfg.rounds = Math.max(1, Math.min(50, Math.round(Number($('rounds').value) || 1)));
     cfg.countdown = $('countdown').checked;
+    var cf = Math.round(Number($('countdownFrom').value));
+    if (!Number.isFinite(cf)) cf = DEFAULTS.countdownFrom;
+    cfg.countdownFrom = Math.min(60, Math.max(0, cf));
     saveCfg();
     updateSummaryText();
   }
 
   function buildPlan(c) {
-    const segs = [];
+    var segs = [];
     if (c.prep > 0) segs.push({ type: 'prep', dur: c.prep, round: 0 });
-    for (let r = 1; r <= c.rounds; r++) {
+    for (var r = 1; r <= c.rounds; r++) {
       segs.push({ type: 'work', dur: c.round, round: r });
       if (r < c.rounds && c.rest > 0) {
         segs.push({ type: 'rest', dur: c.rest, round: r });
       }
     }
-    let t = 0;
-    segs.forEach(s => { s.start = t; s.end = t + s.dur; t += s.dur; });
-    return { segs, total: t };
+    var t = 0;
+    segs.forEach(function (s) { s.start = t; s.end = t + s.dur; t += s.dur; });
+    return { segs: segs, total: t };
   }
 
-  let ac = null;
+  // ---------- 音频 ----------
+  var ac = null;
   function audio() {
     if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
     if (ac.state === 'suspended') ac.resume();
     return ac;
   }
 
-  function bellStrike(baseFreq, when, ampScale = 1) {
+  function noiseBurst(a, t0, dur, filterFreq, Q, gainVal) {
     try {
-      const a = audio();
-      const t0 = a.currentTime + when;
-      const master = VOLUME * 0.42 * ampScale;
-      const partials = [
-        { ratio: 0.5,   type: 'sine',     gain: 0.25, decay: 0.55 },
-        { ratio: 1.0,   type: 'sine',     gain: 1.00, decay: 1.15 },
-        { ratio: 2.01,  type: 'sine',     gain: 0.42, decay: 0.80 },
-        { ratio: 2.76,  type: 'triangle', gain: 0.26, decay: 0.50 },
-        { ratio: 4.07,  type: 'sine',     gain: 0.14, decay: 0.32 }
-      ];
-      partials.forEach(p => {
-        const o = a.createOscillator();
-        const g = a.createGain();
-        o.type = p.type;
-        o.frequency.setValueAtTime(baseFreq * p.ratio, t0);
-        const peak = Math.max(master * p.gain, 0.0002);
-        g.gain.setValueAtTime(0.0001, t0);
-        g.gain.linearRampToValueAtTime(peak, t0 + 0.006);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + p.decay);
-        o.connect(g).connect(a.destination);
-        o.start(t0);
-        o.stop(t0 + p.decay + 0.05);
-      });
-    } catch (e) {}
-  }
-
-  function softTone(freq, dur, when = 0, scale = 1) {
-    try {
-      const a = audio();
-      const t0 = a.currentTime + when;
-      const vol = VOLUME * 0.42 * scale;
-      const o = a.createOscillator(), g = a.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(freq, t0);
+      var len = Math.max(1, Math.floor(a.sampleRate * dur));
+      var buf = a.createBuffer(1, len, a.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      var src = a.createBufferSource();
+      src.buffer = buf;
+      var flt = a.createBiquadFilter();
+      flt.type = 'bandpass';
+      flt.frequency.setValueAtTime(filterFreq, t0);
+      flt.Q.setValueAtTime(Q, t0);
+      var g = a.createGain();
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.linearRampToValueAtTime(Math.max(vol, 0.0002), t0 + 0.005);
+      g.gain.linearRampToValueAtTime(gainVal, t0 + 0.002);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      o.connect(g).connect(a.destination);
-      o.start(t0); o.stop(t0 + dur + 0.03);
+      src.connect(flt); flt.connect(g); g.connect(a.destination);
+      src.start(t0);
+      src.stop(t0 + dur + 0.02);
     } catch (e) {}
   }
 
-  const shortTone = () => softTone(1050, 0.16, 0, 0.85);
-  const longTone  = () => {
-    bellStrike(988, 0, 1.0);
-    bellStrike(988, 0.27, 0.95);
-  };
-  const pip = (isLast = false) => softTone(isLast ? 1650 : 1200, isLast ? 0.15 : 0.10, 0, isLast ? 1.0 : 0.75);
-  const finalTone = () => {
-    bellStrike(988, 0, 1.0);
-    bellStrike(988, 0.26, 0.95);
-    bellStrike(1175, 0.52, 1.0);
-  };
-
-  let wakeLock = null;
-  async function keepAwake(on) {
+  // 拳台铜铃
+  function ringBell(baseFreq, when, ampScale) {
     try {
-      if (on && 'wakeLock' in navigator && !wakeLock) {
-        wakeLock = await navigator.wakeLock.request('screen');
-        wakeLock.addEventListener('release', () => { wakeLock = null; });
-      } else if (!on && wakeLock) {
-        await wakeLock.release(); wakeLock = null;
+      var a = audio();
+      var t0 = a.currentTime + (when || 0);
+      var master = VOLUME * 0.48 * (ampScale || 1);
+      var partials = [
+        { r: 0.50, g: 0.16, d: 1.35, type: 'sine' },
+        { r: 1.00, g: 0.95, d: 1.55, type: 'sine' },
+        { r: 1.004,g: 0.42, d: 1.45, type: 'sine' },
+        { r: 2.00, g: 0.55, d: 1.10, type: 'sine' },
+        { r: 2.76, g: 0.36, d: 0.88, type: 'triangle' },
+        { r: 4.07, g: 0.20, d: 0.52, type: 'sine' },
+        { r: 5.40, g: 0.10, d: 0.32, type: 'sine' }
+      ];
+      partials.forEach(function (p) {
+        var o = a.createOscillator();
+        var g = a.createGain();
+        o.type = p.type;
+        var f = baseFreq * p.r;
+        o.frequency.setValueAtTime(f, t0);
+        o.frequency.exponentialRampToValueAtTime(f * 0.999, t0 + p.d);
+        var peak = Math.max(master * p.g, 0.0002);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(peak, t0 + 0.003);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + p.d);
+        o.connect(g); g.connect(a.destination);
+        o.start(t0);
+        o.stop(t0 + p.d + 0.06);
+      });
+      noiseBurst(a, t0, 0.018, 2600, 1.8, master * 0.55);
+      noiseBurst(a, t0, 0.035, 5200, 2.2, master * 0.28);
+    } catch (e) {}
+  }
+
+  function tripleBell(when, scale) {
+    ringBell(680, when || 0, scale || 1);
+    ringBell(680, (when || 0) + 0.24, (scale || 1) * 0.92);
+    ringBell(690, (when || 0) + 0.48, (scale || 1) * 0.98);
+  }
+
+  // 尖锐电子倒计时：普通秒“滴”，最后 1 秒高音“哔——”
+  function countdownPip(sec) {
+    if (sec <= 0) return;
+    try {
+      var a = audio();
+      var t0 = a.currentTime;
+      var isLast = sec === 1;
+
+      // 主音：高频三角/方波
+      var freq = isLast ? 3150 : 2250;
+      var dur = isLast ? 0.20 : 0.075;
+      var peak = VOLUME * (isLast ? 0.62 : 0.38);
+
+      var flt = a.createBiquadFilter();
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(isLast ? 7000 : 5200, t0);
+      flt.Q.setValueAtTime(0.8, t0);
+      flt.connect(a.destination);
+
+      // 三角波主体（清脆不闷）
+      var o1 = a.createOscillator(), g1 = a.createGain();
+      o1.type = 'triangle';
+      o1.frequency.setValueAtTime(freq, t0);
+      g1.gain.setValueAtTime(0.0001, t0);
+      g1.gain.linearRampToValueAtTime(peak, t0 + 0.002);
+      if (isLast) {
+        g1.gain.setValueAtTime(peak, t0 + 0.13);
+        g1.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      } else {
+        g1.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      }
+      o1.connect(g1); g1.connect(flt);
+      o1.start(t0); o1.stop(t0 + dur + 0.03);
+
+      // 方波谐波（尖锐电子感）
+      var o2 = a.createOscillator(), g2 = a.createGain();
+      o2.type = 'square';
+      o2.frequency.setValueAtTime(freq * (isLast ? 1.5 : 1.25), t0);
+      g2.gain.setValueAtTime(0.0001, t0);
+      g2.gain.linearRampToValueAtTime(peak * (isLast ? 0.42 : 0.22), t0 + 0.002);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.9);
+      o2.connect(g2); g2.connect(flt);
+      o2.start(t0); o2.stop(t0 + dur + 0.03);
+
+      // 最后 1 秒叠加一个更高的“哔”尖头
+      if (isLast) {
+        var o3 = a.createOscillator(), g3 = a.createGain();
+        o3.type = 'square';
+        o3.frequency.setValueAtTime(4200, t0 + 0.015);
+        g3.gain.setValueAtTime(0.0001, t0 + 0.015);
+        g3.gain.linearRampToValueAtTime(peak * 0.24, t0 + 0.02);
+        g3.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.13);
+        o3.connect(g3); g3.connect(flt);
+        o3.start(t0 + 0.015); o3.stop(t0 + 0.16);
       }
     } catch (e) {}
   }
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && state === 'running') {
-      keepAwake(true);
-      audio();
-      tick();
-    }
-  });
 
-  let plan = buildPlan(cfg);
-  let state = 'idle';
-  let startedAtMs = 0;
-  let pausedMs = 0;
-  let segIndex = -1;
-  let lastPipSec = null;
-  let timer = null;
+  // ---------- 计时引擎 ----------
+  var wakeLock = null;
+  function keepAwake(on) {
+    try {
+      if (on && 'wakeLock' in navigator && !wakeLock) {
+        navigator.wakeLock.request('screen').then(function (wl) {
+          wakeLock = wl;
+          wl.addEventListener('release', function () { wakeLock = null; });
+        });
+      } else if (!on && wakeLock) {
+        wakeLock.release();
+        wakeLock = null;
+      }
+    } catch (e) {}
+  }
 
-  const elapsedSec = () => {
-    const ms = state === 'running' ? (Date.now() - startedAtMs) : pausedMs;
+  var plan = buildPlan(cfg);
+  var state = 'idle';
+  var startedAtMs = 0;
+  var pausedMs = 0;
+  var segIndex = -1;
+  var lastPipSec = null;
+  var timer = null;
+
+  function elapsedSec() {
+    var ms = state === 'running' ? (Date.now() - startedAtMs) : pausedMs;
     return Math.max(0, ms / 1000);
-  };
+  }
 
   function findSeg(t) {
-    const s = plan.segs;
-    for (let i = 0; i < s.length; i++) {
+    var s = plan.segs;
+    for (var i = 0; i < s.length; i++) {
       if (t < s[i].end) return i;
     }
     return s.length;
   }
 
   function setTheme(el, type) {
-    el.classList.remove('theme-prep', 'theme-work', 'theme-rest', 'theme-done');
+    el.className = el.className.replace(/\btheme-(prep|work|rest|done)\b/g, '').trim();
     if (type === 'work') el.classList.add('theme-work');
     else if (type === 'rest') el.classList.add('theme-rest');
     else if (type === 'done') el.classList.add('theme-done');
     else el.classList.add('theme-prep');
   }
 
-  function onEnterSegment(i, prev) {
-    const seg = plan.segs[i];
-    if (!seg) { finalTone(); return; }
-    const prevSeg = prev >= 0 ? plan.segs[prev] : null;
-    if (seg.type === 'rest') longTone();
-    else if (seg.type === 'work' && (!prevSeg || prevSeg.type === 'rest' || prevSeg.type === 'prep')) longTone();
-    else if (prevSeg) shortTone();
+  function onEnterSegment(i) {
+    var seg = plan.segs[i];
+    if (!seg) {
+      tripleBell(0, 1);
+      return;
+    }
+    if (seg.type === 'work') ringBell(680, 0, 1);
   }
 
-  function tick(silent = false) {
-    const elapsed = elapsedSec();
-    const i = findSeg(elapsed);
+  function tick(silent) {
+    var elapsed = elapsedSec();
+    var i = findSeg(elapsed);
 
     if (i !== segIndex) {
-      if (state === 'running' && !silent) onEnterSegment(i, segIndex);
+      if (state === 'running' && !silent) onEnterSegment(i);
       segIndex = i;
       lastPipSec = null;
     }
 
     if (i >= plan.segs.length) { finish(); return; }
 
-    const seg = plan.segs[i];
-    const remain = seg.end - elapsed;
+    var seg = plan.segs[i];
+    var remain = seg.end - elapsed;
 
-    if (!silent && cfg.countdown && state === 'running') {
-      const sec = Math.ceil(remain);
-      if (sec <= 5 && sec >= 1 && sec !== lastPipSec) {
+    if (!silent && cfg.countdown && cfg.countdownFrom > 0 && state === 'running') {
+      var sec = Math.ceil(remain);
+      if (sec <= cfg.countdownFrom && sec >= 1 && sec !== lastPipSec) {
         if (!(seg.type === 'prep' && sec === seg.dur && elapsed < 0.25)) {
           lastPipSec = sec;
-          pip(sec === 1);
+          countdownPip(sec);
         }
       }
     }
@@ -686,7 +823,7 @@
   }
 
   function render(seg, remain, elapsed, idx) {
-    const tr = I18N[cfg.lang];
+    var tr = I18N[cfg.lang];
     setTheme($('stage'), seg.type);
     $('phaseLabel').textContent = tr.phase[seg.type];
     $('clock').textContent = fmt(remain);
@@ -704,7 +841,7 @@
 
     $('topTotal').textContent = tr.total(fmt(plan.total - elapsed));
 
-    const nxt = plan.segs[idx + 1];
+    var nxt = plan.segs[idx + 1];
     if (nxt) {
       setTheme($('upNext'), nxt.type);
       $('upNextName').textContent = tr.phase[nxt.type];
@@ -713,22 +850,22 @@
       $('upNextName').textContent = tr.finish;
     }
 
-    let roundsDoneBefore = seg.type === 'rest' ? seg.round : (seg.type === 'work' ? seg.round - 1 : 0);
+    var roundsDoneBefore = seg.type === 'rest' ? seg.round : (seg.type === 'work' ? seg.round - 1 : 0);
     $('roundsLeft').textContent = Math.max(0, cfg.rounds - roundsDoneBefore);
     $('roundNow').textContent = seg.type === 'work' ? seg.round : (seg.type === 'rest' ? seg.round + 1 : 1);
   }
 
   function updateSummaryText() {
-    const tr = I18N[cfg.lang];
-    const p = buildPlan(cfg);
+    var tr = I18N[cfg.lang];
+    var p = buildPlan(cfg);
     $('planSummary').textContent = tr.summary(cfg, fmt(p.total));
   }
 
   function renderIdle() {
-    const tr = I18N[cfg.lang];
+    var tr = I18N[cfg.lang];
     plan = buildPlan(cfg);
-    const first = plan.segs[0];
-    const firstType = first ? first.type : 'prep';
+    var first = plan.segs[0];
+    var firstType = first ? first.type : 'prep';
 
     setTheme($('stage'), firstType);
     $('phaseLabel').textContent = first ? tr.phase[first.type] : tr.phase.prep;
@@ -737,7 +874,7 @@
     $('topRound').textContent = tr.readyTop;
     $('topTotal').textContent = tr.total(fmt(plan.total));
 
-    const nxt = plan.segs[1] || first;
+    var nxt = plan.segs[1] || first;
     setTheme($('upNext'), nxt ? nxt.type : 'done');
     $('upNextName').textContent = nxt ? tr.phase[nxt.type] : tr.readyTop;
 
@@ -750,7 +887,7 @@
   }
 
   function renderDone() {
-    const tr = I18N[cfg.lang];
+    var tr = I18N[cfg.lang];
     setTheme($('stage'), 'done');
     $('phaseLabel').textContent = tr.phase.done;
     $('clock').textContent = '00:00';
@@ -765,12 +902,12 @@
   }
 
   function applyStaticText() {
-    const tr = I18N[cfg.lang];
+    var tr = I18N[cfg.lang];
     document.title = tr.title;
     document.documentElement.lang = cfg.lang === 'zh' ? 'zh-CN' : 'en';
     document.body.classList.toggle('lang-zh', cfg.lang === 'zh');
 
-    const metaTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    var metaTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
     if (metaTitle) metaTitle.setAttribute('content', tr.appTitle);
 
     $('openSettingsBtn').textContent = tr.setBtn;
@@ -780,13 +917,14 @@
     $('settingsTitle').textContent = tr.settings;
     $('closeSettingsBtn').textContent = tr.doneBtn;
     $('langLabel').textContent = tr.langLabel;
+    $('lblTimeSection').textContent = tr.timeSection;
     $('lblPrep').textContent = tr.prepLabel;
     $('lblRound').textContent = tr.roundLabel;
     $('lblRest').textContent = tr.restLabel;
     $('lblRounds').textContent = tr.roundsLabel;
+    $('lblCdSection').textContent = tr.cdSection;
+    $('lblCdFrom').textContent = tr.cdFrom;
     $('lblCountdown').textContent = tr.countdownLabel;
-    $('testShort').textContent = tr.testShort;
-    $('testLong').textContent = tr.testBell;
     $('resetBtn').textContent = tr.reset;
     $('defaultsBtn').textContent = tr.defaults;
 
@@ -797,7 +935,7 @@
   }
 
   function refreshViewText() {
-    const tr = I18N[cfg.lang];
+    var tr = I18N[cfg.lang];
     if (state === 'idle') {
       renderIdle();
     } else if (state === 'done') {
@@ -830,7 +968,7 @@
     $('startBtn').classList.remove('paused');
     keepAwake(true);
     clearInterval(timer);
-    timer = setInterval(() => tick(), 50);
+    timer = setInterval(function () { tick(); }, 50);
     tick();
   }
 
@@ -859,53 +997,61 @@
     renderIdle();
   }
 
-  $('startBtn').addEventListener('click', () => state === 'running' ? pause() : start());
-  $('resetBtn').addEventListener('click', () => { reset(); closeModal(); });
-  $('testShort').addEventListener('click', () => { audio(); shortTone(); });
-  $('testLong').addEventListener('click', () => { audio(); longTone(); });
-  $('defaultsBtn').addEventListener('click', () => {
-    const keepLang = cfg.lang;
-    cfg = { ...DEFAULTS, lang: keepLang };
+  function closeModal() {
+    readInputs();
+    $('settingsModal').classList.remove('open');
+    if (state === 'idle' || state === 'done') renderIdle();
+  }
+
+  $('startBtn').addEventListener('click', function () {
+    state === 'running' ? pause() : start();
+  });
+  $('resetBtn').addEventListener('click', function () { reset(); closeModal(); });
+  $('defaultsBtn').addEventListener('click', function () {
+    var keepLang = cfg.lang;
+    for (var k in DEFAULTS) cfg[k] = DEFAULTS[k];
+    cfg.lang = keepLang;
     writeInputs();
     readInputs();
     if (state === 'idle' || state === 'done') reset(); else renderIdle();
   });
 
-  $('langEn').addEventListener('click', () => setLanguage('en'));
-  $('langZh').addEventListener('click', () => setLanguage('zh'));
+  $('langEn').addEventListener('click', function () { setLanguage('en'); });
+  $('langZh').addEventListener('click', function () { setLanguage('zh'); });
 
-  $('openSettingsBtn').addEventListener('click', () => {
+  $('openSettingsBtn').addEventListener('click', function () {
     readInputs();
+    writeInputs();
     $('settingsModal').classList.add('open');
   });
-  $('closeSettingsBtn').addEventListener('click', () => {
-    readInputs();
-    if (state === 'idle' || state === 'done') reset();
-    closeModal();
+  $('closeSettingsBtn').addEventListener('click', closeModal);
+  $('settingsModal').addEventListener('click', function (e) {
+    if (e.target === $('settingsModal')) closeModal();
   });
-  $('settingsModal').addEventListener('click', e => {
-    if (e.target === $('settingsModal')) {
-      readInputs();
-      if (state === 'idle' || state === 'done') reset();
-      closeModal();
-    }
-  });
-  function closeModal() { $('settingsModal').classList.remove('open'); }
 
-  document.querySelectorAll('#settingsModal input').forEach(el => {
-    el.addEventListener('change', () => {
+  var inputEls = document.querySelectorAll('#settingsModal select, #settingsModal input');
+  for (var n = 0; n < inputEls.length; n++) {
+    inputEls[n].addEventListener('change', function () {
       readInputs();
       if (state === 'idle' || state === 'done') renderIdle();
     });
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && state === 'running') {
+      keepAwake(true);
+      audio();
+      tick();
+    }
   });
 
-  document.addEventListener('keydown', e => {
-    if (e.target.tagName === 'INPUT') return;
+  document.addEventListener('keydown', function (e) {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
     if (e.code === 'Space') { e.preventDefault(); $('startBtn').click(); }
   });
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('sw.js').catch(function () {});
   }
 
   writeInputs();
