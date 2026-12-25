@@ -380,47 +380,63 @@
   renderIdle();
 })();
 </script>
-<!-- 自定义黄绿换色 -->
+<!-- 自定义三阶段配色 -->
 <script>
 (function () {
-  // 把设置面板排除，避免输入框看不清
+  // 排除设置面板，避免输入框看不清
   var firstInput = document.querySelector('input');
   if (firstInput) {
     var panel = firstInput.parentElement;
     while (panel && panel !== document.body && panel.querySelectorAll('input').length < 3) {
       panel = panel.parentElement;
     }
-    if (panel && panel !== document.body) panel.classList.add('keep-panel');
+    if (panel && panel !== document.body) {
+      panel.classList.add('keep-panel');
+      panel.style.setProperty('background-color', '#111827', 'important');
+    }
   }
 
-  function isWorkPhase() {
+  function getPhase() {
     var texts = [];
     document.querySelectorAll('h1,h2,h3,h4,div,span,p').forEach(function (el) {
       if (el.closest('.keep-panel') || el.closest('button')) return;
       if (el.children.length > 2) return;
       var t = (el.textContent || '').trim();
       if (!t || t.length > 40) return;
-      if (/rounds.*breaks|preparation|round length|volume|settings/i.test(t)) return;
+      // 排除总览文字，避免误判
+      if (/rounds.*breaks|preparation|round length|volume|settings|total/i.test(t)) return;
       texts.push(t);
     });
     var s = texts.join(' | ');
 
-    // 准备/休息关键词
-    if (/get ready|\bready\b|\brest\b|\bbreak\b/i.test(s)) return false;
-    // 训练关键词
-    if (/\bwork\b|\bfight\b|\bgo\b|\bsprint\b|\bnormal\b|\bround\b/i.test(s)) return true;
-    return false; // 默认按准备阶段
+    // 1. 休息阶段：红底白字
+    if (/\brest\b|\bbreak\b/i.test(s)) return 'break';
+
+    // 2. 训练阶段：绿底黄字
+    if (/\bwork\b|\bfight\b|\bgo\b|\bsprint\b|\bnormal\b|\bround\b/i.test(s)) return 'work';
+
+    // 3. 准备/待机：黄底绿字
+    return 'prep';
   }
 
   function applyTheme() {
-    var work = isWorkPhase();
-    var bg = work ? '#16a34a' : '#facc15';      // 训练绿底 / 休息黄底
-    var fg = work ? '#fde047' : '#14532d';      // 训练黄字 / 休息深绿字
+    var phase = getPhase();
+    var bg, fg;
+
+    if (phase === 'work') {
+      bg = '#16a34a'; // 绿底
+      fg = '#fde047'; // 黄字
+    } else if (phase === 'break') {
+      bg = '#0284c7'; // 红底
+      fg = '#ffffff'; // 白字
+    } else {
+      bg = '#facc15'; // 黄底
+      fg = '#16a34a'; // 绿字
+    }
 
     document.documentElement.style.setProperty('background-color', bg, 'important');
     document.body.style.setProperty('background-color', bg, 'important');
 
-    // 主界面文字换色（排除设置面板和按钮）
     document.querySelectorAll('body *').forEach(function (el) {
       if (el.closest('.keep-panel')) return;
       if (el.tagName === 'BUTTON' || el.closest('button')) return;
@@ -429,11 +445,18 @@
       el.style.setProperty('text-shadow', 'none', 'important');
     });
 
-    // 按钮统一成深色底 + 对比字，避免绿底时看不清
+    // 主界面按钮
     document.querySelectorAll('button').forEach(function (btn) {
-      btn.style.setProperty('background-color', '#14532d', 'important');
-      btn.style.setProperty('color', '#fde047', 'important');
-      btn.style.setProperty('border-color', '#fde047', 'important');
+      btn.style.setProperty('background-color', '#111827', 'important');
+      btn.style.setProperty('color', '#facc15', 'important');
+      btn.style.setProperty('border-color', '#facc15', 'important');
+    });
+
+    // 设置面板里的按钮保持深灰白字
+    document.querySelectorAll('.keep-panel button').forEach(function (btn) {
+      btn.style.setProperty('background-color', '#374151', 'important');
+      btn.style.setProperty('color', '#ffffff', 'important');
+      btn.style.setProperty('border-color', '#6b7280', 'important');
     });
   }
 
