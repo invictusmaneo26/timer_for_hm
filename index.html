@@ -26,7 +26,7 @@
     --bar-fg: #ffffff;
     --blue: #1e90ff;
     --orange: #ff9f0a;
-    --font-display: "Arial Black", "Impact", "DIN Condensed", system-ui, -apple-system, sans-serif;
+    --font-display: Impact, "DIN Condensed", "Arial Narrow", "Arial Black", system-ui, -apple-system, sans-serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -81,14 +81,13 @@
     text-transform: uppercase;
   }
 
-  /* 关键：按宽度和高度取最小值，保证 00:00 永远不裁切 */
   .clock {
     font-family: var(--font-display);
     font-weight: 900;
     font-variant-numeric: tabular-nums;
-    font-size: clamp(4.2rem, min(27vw, 24vh), 13rem);
+    font-size: clamp(4rem, min(25vw, 24vh), 12rem);
     line-height: .95;
-    letter-spacing: -.04em;
+    letter-spacing: -.02em;
     margin: .08em 0 .04em;
     white-space: nowrap;
     max-width: 100%;
@@ -174,7 +173,6 @@
   .main-btn:active { transform: scale(.96); }
   .main-btn.paused { color: #f7f000; }
 
-  /* 设置弹窗 */
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(0,0,0,.75);
     display: none; align-items: flex-end; justify-content: center;
@@ -231,7 +229,6 @@
     color: #888; font-size: .82rem; line-height: 1.4;
   }
 
-  /* 横屏适配 */
   @media (orientation: landscape) and (max-height: 540px) {
     .app {
       display: grid;
@@ -281,8 +278,8 @@
   </header>
 
   <main class="stage theme-prep" id="stage">
-    <div class="phase-label" id="phaseLabel">PREPARE</div>
-    <div class="clock" id="clock">00:10</div>
+    <div class="phase-label" id="phaseLabel">READY</div>
+    <div class="clock" id="clock">00:05</div>
     <div class="round-sub" id="roundSub">3 ROUNDS</div>
     <div class="corner-arrow left">«</div>
     <div class="corner-arrow right">»</div>
@@ -290,7 +287,7 @@
 
   <section class="up-next theme-work" id="upNext">
     <div class="up-next-title">UP NEXT</div>
-    <div class="up-next-name" id="upNextName">WORK</div>
+    <div class="up-next-name" id="upNextName">ROUND</div>
   </section>
 
   <footer class="bottom-bar">
@@ -316,13 +313,13 @@
     </div>
 
     <div class="grid">
-      <label>PREPARATION (S)
+      <label>READY TIME (S)
         <input type="number" id="prep" min="0" max="600">
       </label>
       <label>ROUND TIME (S)
         <input type="number" id="round" min="1" max="3600">
       </label>
-      <label>BREAK (S)
+      <label>REST (S)
         <input type="number" id="rest" min="0" max="3600">
       </label>
       <label>ROUNDS
@@ -332,7 +329,7 @@
 
     <label class="check-row">
       <input type="checkbox" id="countdown">
-      Countdown pips in last 3s of PREP &amp; BREAK
+      Countdown pips in last 5s of READY &amp; REST
     </label>
 
     <div class="btn-row">
@@ -350,8 +347,8 @@
 
 <script>
 (() => {
-  const DEFAULTS = { prep: 10, round: 180, rest: 60, rounds: 3, countdown: true };
-  const KEY = 'boxing-timer-en-v3';
+  const DEFAULTS = { prep: 5, round: 180, rest: 60, rounds: 3, countdown: true };
+  const KEY = 'boxing-timer-en-v4';
   const VOLUME = 0.8;
   const $ = id => document.getElementById(id);
   const fields = ['prep', 'round', 'rest', 'rounds'];
@@ -389,9 +386,8 @@
     return { segs, total: t };
   }
 
-  const NAMES = { prep: 'PREPARE', work: 'WORK', rest: 'REST', done: 'DONE' };
+  const NAMES = { prep: 'READY', work: 'ROUND', rest: 'REST', done: 'DONE' };
 
-  // ---------- 音频合成：双响金属铃“当当” ----------
   let ac = null;
   function audio() {
     if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -399,7 +395,6 @@
     return ac;
   }
 
-  // 单次金属敲击（多分音 + 指数衰减）
   function bellStrike(baseFreq, when, ampScale = 1) {
     try {
       const a = audio();
@@ -428,7 +423,6 @@
     } catch (e) {}
   }
 
-  // 柔和短音（用于小切换/倒计时）
   function softTone(freq, dur, when = 0, scale = 1) {
     try {
       const a = audio();
@@ -446,20 +440,17 @@
   }
 
   const shortTone = () => softTone(1050, 0.14, 0, 0.8);
-  // 长音：当当双响铃
   const longTone  = () => {
     bellStrike(988, 0, 1.0);
     bellStrike(988, 0.27, 0.95);
   };
   const pip       = () => softTone(1350, 0.06, 0, 0.55);
-  // 结束：三连当
   const finalTone = () => {
     bellStrike(988, 0, 1.0);
     bellStrike(988, 0.26, 0.95);
     bellStrike(1175, 0.52, 1.0);
   };
 
-  // ---------- 屏幕常亮 ----------
   let wakeLock = null;
   async function keepAwake(on) {
     try {
@@ -478,7 +469,6 @@
     }
   });
 
-  // ---------- 绝对时间计时引擎 ----------
   let plan = buildPlan(cfg);
   let state = 'idle';
   let startedAtMs = 0;
@@ -541,7 +531,7 @@
 
     if (cfg.countdown && state === 'running' && (seg.type === 'prep' || seg.type === 'rest')) {
       const sec = Math.ceil(remain);
-      if (sec <= 3 && sec >= 1 && sec !== lastPipSec) {
+      if (sec <= 5 && sec >= 1 && sec !== lastPipSec) {
         lastPipSec = sec;
         pip();
       }
@@ -558,10 +548,10 @@
       $('topRound').textContent = `ROUND ${seg.round} / ${cfg.rounds}`;
       $('roundSub').textContent = `ROUND ${seg.round} OF ${cfg.rounds}`;
     } else if (seg.type === 'rest') {
-      $('topRound').textContent = `BREAK AFTER R${seg.round}`;
+      $('topRound').textContent = `REST AFTER R${seg.round}`;
       $('roundSub').textContent = `NEXT: ROUND ${seg.round + 1}`;
     } else {
-      $('topRound').textContent = `PREPARE`;
+      $('topRound').textContent = `READY`;
       $('roundSub').textContent = `${cfg.rounds} ROUNDS × ${fmt(cfg.round)}`;
     }
 
@@ -601,7 +591,7 @@
     $('roundNow').textContent = 1;
 
     $('planSummary').textContent =
-      `${cfg.prep}s prepare → ${cfg.rounds} × ${fmt(cfg.round)} rounds with ${fmt(cfg.rest)} breaks. Total ${fmt(plan.total)}.`;
+      `${cfg.prep}s ready → ${cfg.rounds} × ${fmt(cfg.round)} rounds with ${fmt(cfg.rest)} breaks. Total ${fmt(plan.total)}.`;
   }
 
   function start() {
@@ -639,7 +629,7 @@
     setTheme($('stage'), 'done');
     $('phaseLabel').textContent = 'DONE';
     $('clock').textContent = '00:00';
-    $('roundSub').textContent = 'GREAT WORK!';
+    $('roundSub').textContent = 'GREAT JOB!';
     $('topRound').textContent = 'COMPLETE';
     $('topTotal').textContent = '';
     setTheme($('upNext'), 'done');
