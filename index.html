@@ -380,5 +380,66 @@
   renderIdle();
 })();
 </script>
+<!-- 自定义黄绿换色 -->
+<script>
+(function () {
+  // 把设置面板排除，避免输入框看不清
+  var firstInput = document.querySelector('input');
+  if (firstInput) {
+    var panel = firstInput.parentElement;
+    while (panel && panel !== document.body && panel.querySelectorAll('input').length < 3) {
+      panel = panel.parentElement;
+    }
+    if (panel && panel !== document.body) panel.classList.add('keep-panel');
+  }
+
+  function isWorkPhase() {
+    var texts = [];
+    document.querySelectorAll('h1,h2,h3,h4,div,span,p').forEach(function (el) {
+      if (el.closest('.keep-panel') || el.closest('button')) return;
+      if (el.children.length > 2) return;
+      var t = (el.textContent || '').trim();
+      if (!t || t.length > 40) return;
+      if (/rounds.*breaks|preparation|round length|volume|settings/i.test(t)) return;
+      texts.push(t);
+    });
+    var s = texts.join(' | ');
+
+    // 准备/休息关键词
+    if (/get ready|\bready\b|\brest\b|\bbreak\b/i.test(s)) return false;
+    // 训练关键词
+    if (/\bwork\b|\bfight\b|\bgo\b|\bsprint\b|\bnormal\b|\bround\b/i.test(s)) return true;
+    return false; // 默认按准备阶段
+  }
+
+  function applyTheme() {
+    var work = isWorkPhase();
+    var bg = work ? '#16a34a' : '#facc15';      // 训练绿底 / 休息黄底
+    var fg = work ? '#fde047' : '#14532d';      // 训练黄字 / 休息深绿字
+
+    document.documentElement.style.setProperty('background-color', bg, 'important');
+    document.body.style.setProperty('background-color', bg, 'important');
+
+    // 主界面文字换色（排除设置面板和按钮）
+    document.querySelectorAll('body *').forEach(function (el) {
+      if (el.closest('.keep-panel')) return;
+      if (el.tagName === 'BUTTON' || el.closest('button')) return;
+      if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA') return;
+      el.style.setProperty('color', fg, 'important');
+      el.style.setProperty('text-shadow', 'none', 'important');
+    });
+
+    // 按钮统一成深色底 + 对比字，避免绿底时看不清
+    document.querySelectorAll('button').forEach(function (btn) {
+      btn.style.setProperty('background-color', '#14532d', 'important');
+      btn.style.setProperty('color', '#fde047', 'important');
+      btn.style.setProperty('border-color', '#fde047', 'important');
+    });
+  }
+
+  applyTheme();
+  setInterval(applyTheme, 250);
+})();
+</script>
 </body>
 </html>
